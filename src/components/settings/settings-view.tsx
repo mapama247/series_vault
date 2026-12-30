@@ -181,7 +181,6 @@ export function SettingsView() {
         <Card id="integrations">
           <CardHeader>
             <CardTitle>Integrations</CardTitle>
-            <CardDescription>Credentials live in server environment variables and are never sent to the browser.</CardDescription>
           </CardHeader>
           <CardContent className="divide-y divide-ink/[0.05] text-sm">
             {!status.data ? (

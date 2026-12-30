@@ -216,9 +216,11 @@ function Month({ y, m, today, byDay, colors }: { y: number; m: number; today: Da
               {items.length > 0 ? (
                 <button
                   type="button"
-                  onMouseEnter={() => setOpen(d)}
-                  onMouseLeave={() => setOpen((o) => (o === d ? null : o))}
-                  onFocus={() => setOpen(d)}
+                  // A tap also fires hover and focus; only a real mouse or the
+                  // keyboard opens on those, so one tap toggles via onClick.
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(d)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setOpen((o) => (o === d ? null : o))}
+                  onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOpen(d)}
                   onBlur={() => setOpen((o) => (o === d ? null : o))}
                   onClick={() => setOpen((o) => (o === d ? null : d))}
                   aria-label={`${label}: ${groups.map((g) => `${g.title} ${groupCode(g)}`).join(", ")}`}

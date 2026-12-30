@@ -72,7 +72,7 @@ export function HomeDashboard() {
       {error && <p className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
 
       <section aria-label="Library overview" className="mt-8">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
           <StatTile href="/library" icon={Library} label="In library" value={counts.total} loading={!ready} />
           <StatTile href="/watching" icon={PlayCircle} label="Watching" value={counts.watching} loading={!ready} />
           <StatTile href="/caught-up" icon={Hourglass} label="Caught up" value={counts.caughtUp} loading={!ready} />
@@ -154,13 +154,13 @@ function StatTile({ href, icon: Icon, label, value, loading, className }: { href
   return (
     <Link
       href={href}
-      className={cn("group relative overflow-hidden rounded-2xl border border-ink/[0.06] bg-card p-4 transition-colors hover:border-ink/15 sm:p-5", className)}
+      className={cn("group relative overflow-hidden rounded-2xl border border-ink/[0.06] bg-card p-3 transition-colors hover:border-ink/15 sm:p-5", className)}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <Icon className="h-4 w-4 text-muted-foreground/70" />
+      <div className="flex items-center justify-between gap-1">
+        <span className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">{label}</span>
+        <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70 sm:h-4 sm:w-4" />
       </div>
-      {loading ? <Skeleton className="mt-3 h-9 w-12" /> : <p className="mt-2 font-display text-[40px] leading-none tabular-nums">{value}</p>}
+      {loading ? <Skeleton className="mt-2 h-7 w-10 sm:mt-3 sm:h-9 sm:w-12" /> : <p className="mt-1.5 font-display text-[28px] leading-none tabular-nums sm:mt-2 sm:text-[40px]">{value}</p>}
     </Link>
   );
 }
