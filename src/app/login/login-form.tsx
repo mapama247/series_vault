@@ -24,8 +24,8 @@ export function LoginForm() {
 
   // Offer only the sign-in methods enabled in Supabase (Authentication → Sign In / Providers),
   // so the page never shows a button or form that would fail. Turning the Email provider off
-  // there makes the page Google-only. If the settings can't be read, fall back to email.
-  const [providers, setProviders] = useState<{ google: boolean; email: boolean } | null>(null);
+  // there leaves only the OAuth buttons. If the settings can't be read, fall back to email.
+  const [providers, setProviders] = useState<{ google: boolean; github: boolean; email: boolean } | null>(null);
   useEffect(() => {
     if (!sb) return;
     let cancelled = false;
@@ -33,25 +33,28 @@ export function LoginForm() {
       .then((r) => (r.ok ? r.json() : null))
       .then((settings: { external?: Record<string, boolean> } | null) => {
         if (cancelled) return;
-        setProviders(settings ? { google: Boolean(settings.external?.google), email: settings.external?.email !== false } : { google: false, email: true });
+        const on = settings?.external;
+        setProviders(settings ? { google: Boolean(on?.google), github: Boolean(on?.github), email: on?.email !== false } : { google: false, github: false, email: true });
       })
-      .catch(() => !cancelled && setProviders({ google: false, email: true }));
+      .catch(() => !cancelled && setProviders({ google: false, github: false, email: true }));
     return () => {
       cancelled = true;
     };
   }, [sb]);
   const googleEnabled = Boolean(providers?.google);
+  const githubEnabled = Boolean(providers?.github);
+  const oauthEnabled = googleEnabled || githubEnabled;
   const emailEnabled = Boolean(providers?.email);
 
-  const signInWithGoogle = async () => {
+  const signInWithOAuth = async (provider: "google" | "github") => {
     if (!sb) return;
     setBusy(true);
     setMessage(null);
     const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
+      provider,
       options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
     });
-    // On success the browser is already navigating to Google.
+    // On success the browser is already navigating to the provider.
     if (error) {
       setMessage({ kind: "error", text: error.message });
       setBusy(false);
@@ -111,15 +114,20 @@ export function LoginForm() {
                 <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             )}
-            {providers && !googleEnabled && !emailEnabled && (
+            {providers && !oauthEnabled && !emailEnabled && (
               <p className="text-sm text-muted-foreground">Sign-in is currently turned off. Ask the owner of this SeriesVault for access.</p>
             )}
             {googleEnabled && (
-              <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={signInWithGoogle}>
+              <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={() => signInWithOAuth("google")}>
                 <GoogleIcon /> Continue with Google
               </Button>
             )}
-            {googleEnabled && emailEnabled && (
+            {githubEnabled && (
+              <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={() => signInWithOAuth("github")}>
+                <GitHubIcon /> Continue with GitHub
+              </Button>
+            )}
+            {oauthEnabled && emailEnabled && (
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
                 <span className="h-px flex-1 bg-ink/[0.08]" /> or <span className="h-px flex-1 bg-ink/[0.08]" />
               </div>
@@ -156,6 +164,14 @@ export function LoginForm() {
         )}
       </div>
     </div>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4" fill="currentColor">
+      <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+    </svg>
   );
 }
 
