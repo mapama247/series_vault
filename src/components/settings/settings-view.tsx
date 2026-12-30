@@ -5,6 +5,7 @@ import { CheckCircle2, CircleDashed, Download, FileJson, Loader2, Upload, X } fr
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useLibrary } from "@/components/providers/library-provider";
+import { CalendarFeedCard } from "@/components/settings/calendar-feed-card";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,8 @@ interface Status {
   tmdb: boolean;
   supabase: boolean;
   supabaseServiceRole: boolean;
+  omdb: boolean;
+  vercel: boolean;
   ratings: { id: RatingProviderId; name: string; configured: boolean; via: string }[];
 }
 
@@ -178,6 +181,8 @@ export function SettingsView() {
           </CardContent>
         </Card>
 
+        {mode === "supabase" && <CalendarFeedCard />}
+
         <Card id="integrations">
           <CardHeader>
             <CardTitle>Integrations</CardTitle>
@@ -187,11 +192,12 @@ export function SettingsView() {
               <p className="py-3 text-muted-foreground">Checking…</p>
             ) : (
               <>
-                <Integration name="TMDB catalogue" ok={status.data.tmdb} detail={status.data.tmdb ? "Live search, metadata and posters" : "Demo catalogue · set TMDB_API_READ_ACCESS_TOKEN"} />
-                <Integration name="Supabase" ok={status.data.supabase} detail={status.data.supabase ? "Auth and cloud sync enabled" : "Local mode · set NEXT_PUBLIC_SUPABASE_URL / ANON_KEY"} />
-                {status.data.ratings.map((r) => (
-                  <Integration key={r.id} name={r.name} ok={r.configured} detail={r.via} />
-                ))}
+                <Integration name="TMDB" ok={status.data.tmdb} detail={status.data.tmdb ? "Search, posters, episodes, runtimes and air dates" : "Demo catalogue · set TMDB_API_READ_ACCESS_TOKEN"} />
+                <Integration name="JustWatch" ok={status.data.tmdb} detail="Where to watch, via TMDB" />
+                <Integration name="Supabase" ok={status.data.supabase} detail={status.data.supabase ? "Sign-in and your library in the cloud" : "Local mode · set NEXT_PUBLIC_SUPABASE_URL / ANON_KEY"} />
+                <Integration name="IMDb" ok={status.data.supabaseServiceRole} detail={status.data.supabaseServiceRole ? "Ratings from IMDb's official file, imported daily" : "Set SUPABASE_SERVICE_ROLE_KEY to import IMDb ratings"} />
+                <Integration name="OMDb" ok={status.data.omdb} detail={status.data.omdb ? "Backup IMDb ratings for brand-new series" : "Optional · set OMDB_API_KEY"} />
+                <Integration name="Vercel" ok={status.data.vercel} offLabel="Local" detail="Hosting and the daily jobs: database ping and IMDb import" />
               </>
             )}
           </CardContent>
@@ -206,7 +212,7 @@ export function SettingsView() {
   );
 }
 
-function Integration({ name, ok, detail }: { name: string; ok: boolean; detail: string }) {
+function Integration({ name, ok, detail, offLabel = "Not configured" }: { name: string; ok: boolean; detail: string; offLabel?: string }) {
   return (
     <div className="flex items-start gap-3 py-3">
       {ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-completed" /> : <CircleDashed className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />}
@@ -214,7 +220,7 @@ function Integration({ name, ok, detail }: { name: string; ok: boolean; detail: 
         <p className="font-medium">{name}</p>
         <p className="text-xs text-muted-foreground">{detail}</p>
       </div>
-      <span className={cn("ml-auto shrink-0 text-xs", ok ? "text-status-completed" : "text-muted-foreground")}>{ok ? "Connected" : "Not configured"}</span>
+      <span className={cn("ml-auto shrink-0 text-xs", ok ? "text-status-completed" : "text-muted-foreground")}>{ok ? "Connected" : offLabel}</span>
     </div>
   );
 }

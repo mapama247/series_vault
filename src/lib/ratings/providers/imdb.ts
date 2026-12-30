@@ -12,7 +12,7 @@ import { isOmdbConfigured, omdbByImdbId, parseNumber } from "../omdb";
 export const imdbProvider: RatingProvider = {
   id: "imdb",
   name: "IMDb",
-  via: "IMDb non-commercial datasets (sync job) or OMDb API",
+  via: "IMDb non-commercial datasets (daily import) or OMDb API",
   isConfigured: () => isOmdbConfigured() || Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
 
   async fetch({ tmdbId, imdbId }): Promise<ProviderResult> {

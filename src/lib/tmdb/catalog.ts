@@ -103,8 +103,7 @@ async function liveInfo(ids: number[], region: string): Promise<SeriesLiveInfo[]
  * it aired this month), the season holding the next one, and the season after
  * it when TMDB already lists it.
  */
-async function releases(ids: number[]): Promise<UpcomingRelease[]> {
-  const from = `${new Date().toISOString().slice(0, 7)}-01`;
+async function releases(ids: number[], from = `${new Date().toISOString().slice(0, 7)}-01`): Promise<UpcomingRelease[]> {
   const out: UpcomingRelease[] = [];
   let next = 0;
   const worker = async () => {
@@ -215,9 +214,10 @@ export const catalog = {
     return { source: "demo", seeded: seedIds.length > 0, data };
   },
 
-  async releases(ids: number[]): Promise<Sourced<UpcomingRelease[]>> {
+  /** Episodes airing on or after `from` (YYYY-MM-DD; default: the first of this month). */
+  async releases(ids: number[], from?: string): Promise<Sourced<UpcomingRelease[]>> {
     // The demo catalogue has no schedules.
-    return tmdb.isTmdbConfigured() ? { source: "tmdb", data: await releases(ids) } : { source: "demo", data: [] };
+    return tmdb.isTmdbConfigured() ? { source: "tmdb", data: await releases(ids, from) } : { source: "demo", data: [] };
   },
 
   async liveInfo(ids: number[], region: string): Promise<Sourced<SeriesLiveInfo[]>> {
