@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export function SectionHeader({ title, eyebrow, href, action }: { title: string; eyebrow?: string; href?: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex items-end justify-between gap-4">
+    <div className="mb-4 flex items-end justify-between gap-4 sm:mb-5">
       <div>
         {eyebrow && <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold/80">{eyebrow}</p>}
         <h2 className="font-display text-[28px] leading-none tracking-tight sm:text-[32px]">{title}</h2>

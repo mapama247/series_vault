@@ -290,8 +290,9 @@ function LibraryRow({ entry, info }: { entry: LibraryEntry; info: SeriesLiveInfo
   };
   return (
     <li onClick={openRow} className="flex cursor-pointer items-center gap-4 p-3 transition-colors hover:bg-ink/[0.03] sm:p-4">
-      <Link href={href} tabIndex={-1} aria-hidden className="w-14 shrink-0 sm:w-16">
-        <Poster path={s.posterPath} title={s.title} compact sizes="64px" className="rounded-lg" />
+      {/* On mobile the poster is sized to fill the row's height (2:3, ~126px tall). */}
+      <Link href={href} tabIndex={-1} aria-hidden className="w-[84px] shrink-0 sm:w-16">
+        <Poster path={s.posterPath} title={s.title} compact sizes="84px" className="rounded-lg" />
       </Link>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

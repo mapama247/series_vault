@@ -10,7 +10,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-ink/[0.06] bg-background/85 backdrop-blur-xl lg:hidden"
+      className="pb-safe relative z-40 shrink-0 border-t border-ink/[0.06] bg-background lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {MOBILE_NAV.map((item) => {

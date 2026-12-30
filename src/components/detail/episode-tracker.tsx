@@ -44,7 +44,7 @@ export function EpisodeTracker({ series }: { series: Series }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-      <aside className="h-fit space-y-5 rounded-2xl border border-ink/[0.06] bg-card p-5 lg:sticky lg:top-20">
+      <aside className="h-fit space-y-5 rounded-2xl border border-ink/[0.06] bg-card p-5 lg:sticky lg:top-6">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your progress</p>
           <div className="mt-2 flex items-baseline gap-2">

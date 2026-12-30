@@ -16,10 +16,13 @@ export function TopBar() {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    // <main> is the scroll container (see AppShell), not the window.
+    const main = document.getElementById("main");
+    if (!main) return;
+    const onScroll = () => setScrolled(main.scrollTop > 8);
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    main.addEventListener("scroll", onScroll, { passive: true });
+    return () => main.removeEventListener("scroll", onScroll);
   }, []);
 
   // "/" opens Quick add from anywhere, unless you are typing in a field.
@@ -42,7 +45,7 @@ export function TopBar() {
     <>
       <MobileHeader onAdd={open} />
       <header
-        className={`sticky top-0 z-30 hidden transition-colors duration-300 lg:block ${scrolled ? "border-b border-ink/[0.05] bg-background/80 backdrop-blur-xl" : "bg-transparent"}`}
+        className={`relative z-30 hidden shrink-0 transition-colors duration-300 lg:block ${scrolled ? "border-b border-ink/[0.05] bg-background/80 backdrop-blur-xl" : "bg-transparent"}`}
       >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-4 px-8">
           {showSearch && (
@@ -78,7 +81,7 @@ export function TopBar() {
 
 function MobileHeader({ onAdd }: { onAdd: () => void }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-ink/[0.05] bg-background/85 backdrop-blur-xl lg:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
+    <header className="relative z-30 shrink-0 border-b border-ink/[0.05] bg-background lg:hidden" style={{ paddingTop: "env(safe-area-inset-top)" }}>
       <div className="flex h-14 items-center justify-between px-4">
         <Logo />
         <div className="flex items-center gap-1">

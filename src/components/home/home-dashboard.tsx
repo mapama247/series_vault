@@ -67,11 +67,11 @@ export function HomeDashboard() {
   return (
     <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
       <h1 className="sr-only">SeriesVault</h1>
-      <Image src="/header.png?v=muted" alt="" width={2400} height={314} unoptimized priority className="mt-6 h-auto w-full select-none lg:mt-4" />
+      <Image src="/header.png?v=muted" alt="" width={2400} height={314} unoptimized priority className="mt-4 h-auto w-full select-none sm:mt-6 lg:mt-4" />
 
       {error && <p className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
 
-      <section aria-label="Library overview" className="mt-8">
+      <section aria-label="Library overview" className="mt-5 sm:mt-8">
         <div className="grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
           <StatTile href="/library" icon={Library} label="In library" value={counts.total} loading={!ready} />
           <StatTile href="/watching" icon={PlayCircle} label="Watching" value={counts.watching} loading={!ready} />
@@ -83,7 +83,7 @@ export function HomeDashboard() {
       </section>
 
       {watching.length > 0 && (
-        <section className="mt-14">
+        <section className="mt-9 sm:mt-14">
           <SectionHeader eyebrow="Pick up where you left off" title="Continue watching" href="/watching" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
             {watching.map((e) => (
@@ -94,7 +94,7 @@ export function HomeDashboard() {
       )}
 
       {pending.length > 0 && (
-        <section className="mt-14">
+        <section className="mt-9 sm:mt-14">
           <SectionHeader eyebrow="Saved for later" title="Pending" href="/pending" />
           <Shelf resetKey={pendingByRating.map((e) => e.tmdbId).join(",")}>
             {pendingByRating.map((e) => (
@@ -105,7 +105,7 @@ export function HomeDashboard() {
       )}
 
       {SHOW_RECOMMENDATIONS && (
-        <section className="mt-14">
+        <section className="mt-9 sm:mt-14">
           <SectionHeader
             eyebrow={seeded ? "Based on your best-rated finished series · IMDb 8+" : "Popular this week · IMDb 8+"}
             title={seeded ? "Recommended for you" : "Start with these"}

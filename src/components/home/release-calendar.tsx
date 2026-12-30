@@ -141,7 +141,7 @@ export function ReleaseCalendar() {
   const rangeLabel = `${new Date(months[0].y, months[0].m).toLocaleDateString(undefined, { month: "short" })}${shown > 1 ? ` – ${new Date(months[shown - 1].y, months[shown - 1].m).toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : ` ${months[0].y}`}`;
 
   return (
-    <section className="mt-14" aria-label="Release calendar">
+    <section className="mt-9 sm:mt-14" aria-label="Release calendar">
       <SectionHeader
         eyebrow="Coming up in your series"
         title="Release calendar"

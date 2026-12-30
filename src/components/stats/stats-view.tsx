@@ -51,16 +51,16 @@ export function StatsView() {
     <Shell>
       <WatchClock minutes={stats.minutesWatched} />
 
-      <div className="mt-6 grid grid-cols-3 gap-3">
+      <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-3">
         <Kpi label="Episodes watched" value={stats.episodesWatched.toLocaleString()} />
         <Kpi label="Series watched" value={stats.seriesWatched} />
         <Kpi label="Series completed" value={stats.seriesCompleted} />
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-4 grid gap-4 sm:mt-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Watching vs completed</CardTitle>
+            <CardTitle>Library breakdown</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex h-3 gap-[2px] overflow-hidden rounded-full" role="img" aria-label={byStatus.map((s) => `${STATUS_LABELS[s.status as SeriesStatus]} ${s.count}`).join(", ")}>
@@ -98,8 +98,8 @@ export function StatsView() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:pt-4">
-      <header className="mb-8 flex items-end justify-between gap-4">
+    <div className="mx-auto max-w-[1440px] px-5 pt-4 sm:px-8 sm:pt-6 lg:pt-4">
+      <header className="mb-5 flex items-end justify-between gap-4 sm:mb-8">
         <div>
           <h1 className="font-display text-5xl leading-none tracking-tight">Statistics</h1>
           <p className="mt-2 text-sm text-muted-foreground">Your viewing life, in numbers.</p>
@@ -112,9 +112,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Kpi({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-ink/[0.06] bg-card p-4 text-center sm:p-5">
+    <div className="rounded-2xl border border-ink/[0.06] bg-card px-2 py-3 text-center sm:p-5">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-2 font-display text-[clamp(1.75rem,6vw,2.75rem)] leading-none tabular-nums">{value}</p>
+      <p className="mt-1.5 font-display text-[clamp(1.75rem,6vw,2.75rem)] sm:mt-2 leading-none tabular-nums">{value}</p>
     </div>
   );
 }
