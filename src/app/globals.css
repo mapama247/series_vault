@@ -1,0 +1,132 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Dark theme (formerly "Midnight"): near-black surfaces. */
+  :root {
+    --background: 0 0% 2%;
+    --foreground: 40 20% 97%;
+    --card: 230 8% 7%;
+    --card-foreground: 40 20% 97%;
+    --popover: 230 8% 7%;
+    --popover-foreground: 40 20% 97%;
+    /* #D6A75C */
+    --primary: 37 60% 60%;
+    --primary-foreground: 228 11% 7%;
+    --secondary: 230 6% 11%;
+    --secondary-foreground: 40 20% 97%;
+    --muted: 230 6% 10%;
+    --muted-foreground: 228 6% 62%;
+    --accent: 230 6% 12%;
+    --accent-foreground: 40 20% 97%;
+    --destructive: 6 55% 52%;
+    --destructive-foreground: 40 20% 97%;
+    --border: 230 6% 14%;
+    --input: 230 6% 16%;
+    --ring: 37 60% 60%;
+    --radius: 0.85rem;
+    /* Hairlines and tints on surfaces: white in dark, ink in light (RGB triplet). */
+    --ink: 255 255 255;
+    /* Gold accent used for text and decoration (RGB triplets). */
+    --gold: 214 167 92;
+    --gold-soft: 228 196 143;
+    --gold-deep: 168 125 59;
+    --shadow: 0 0 0;
+    /* Genre chart slots (validated adjacent order) and slice label inks. */
+    --genre-1: #4c87c2;
+    --genre-2: #b9993e;
+    --genre-3: #b26191;
+    --genre-4: #40b399;
+    --genre-5: #c97152;
+    --genre-other: #9a9da5;
+    --genre-label: #101114;
+    --genre-other-label: #101114;
+    color-scheme: dark;
+  }
+
+  /* Light theme: warm paper surfaces, deeper gold for legible text. */
+  .light {
+    --background: 40 23% 96%;
+    --foreground: 228 14% 10%;
+    /* Cards: a pale warm ivory rather than pure white. */
+    --card: 42 40% 98.5%;
+    --card-foreground: 228 14% 10%;
+    --popover: 42 40% 98.5%;
+    --popover-foreground: 228 14% 10%;
+    --primary: 37 55% 55%;
+    --primary-foreground: 228 14% 10%;
+    --secondary: 40 14% 91%;
+    --secondary-foreground: 228 14% 10%;
+    --muted: 40 14% 92%;
+    --muted-foreground: 228 7% 40%;
+    --accent: 40 14% 90%;
+    --accent-foreground: 228 14% 10%;
+    --destructive: 6 60% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 40 10% 86%;
+    --input: 40 10% 82%;
+    --ring: 37 55% 45%;
+    --ink: 20 22 28;
+    --gold: 146 104 38;
+    --gold-soft: 166 122 50;
+    --gold-deep: 120 84 28;
+    --shadow: 60 50 30;
+    --genre-1: #4c87c2;
+    --genre-2: #b9993e;
+    --genre-3: #b26191;
+    --genre-4: #40b399;
+    --genre-5: #c97152;
+    --genre-other: #b9bcc4;
+    --genre-label: #101114;
+    --genre-other-label: #101114;
+    color-scheme: light;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    background: rgba(214, 167, 92, 0.35);
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /* Headings and big figures: semibold, tightly tracked sans. */
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .grain {
+    background-image: radial-gradient(rgb(var(--ink) / 0.025) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+}

@@ -1,0 +1,175 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo } from "react";
+import { Bookmark, CheckCircle2, Hourglass, Library, PlayCircle } from "lucide-react";
+import { useLibrary } from "@/components/providers/library-provider";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ContinueCard } from "@/components/series/continue-card";
+import { DiscoverCard, LibraryCard } from "@/components/series/series-card";
+import { SectionHeader, Shelf } from "@/components/series/shelf";
+import { useApi } from "@/hooks/use-api";
+import { useLiveInfo } from "@/hooks/use-live-info";
+import { ReleaseCalendar } from "./release-calendar";
+import type { SeriesSummary } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+/**
+ * The "Recommended for you" shelf is switched off for now. Set this to true to
+ * bring it back; nothing is requested from the server while it is false.
+ */
+const SHOW_RECOMMENDATIONS = false;
+
+export function HomeDashboard() {
+  const { entries, ready, error } = useLibrary();
+
+  const watching = useMemo(
+    () =>
+      entries
+        .filter((e) => e.status === "watching")
+        .sort((a, b) => (b.lastWatchedAt ?? b.dateAdded).localeCompare(a.lastWatchedAt ?? a.dateAdded)),
+    [entries],
+  );
+  const pending = useMemo(() => entries.filter((e) => e.status === "planned"), [entries]);
+  const live = useLiveInfo(useMemo(() => pending.map((e) => e.tmdbId).sort((a, b) => a - b), [pending]));
+  // Best-rated first, so the shelf doubles as "what to start next"; unrated series go last.
+  const pendingByRating = useMemo(
+    () => [...pending].sort((a, b) => (live[b.tmdbId]?.imdbRating ?? -1) - (live[a.tmdbId]?.imdbRating ?? -1) || a.series.title.localeCompare(b.series.title)),
+    [pending, live],
+  );
+  const counts = {
+    total: entries.length,
+    watching: watching.length,
+    caughtUp: entries.filter((e) => e.status === "caught_up").length,
+    planned: entries.filter((e) => e.status === "planned").length,
+    completed: entries.filter((e) => e.status === "completed").length,
+  };
+
+  // Seed candidates: completed and caught-up series, most recently active
+  // first. The server uses every one rated IMDb 8+ as a seed.
+  const seeds = useMemo(
+    () =>
+      entries
+        .filter((e) => e.status === "caught_up" || e.status === "completed")
+        .sort((a, b) => (b.lastWatchedAt ?? b.dateCompleted ?? b.dateAdded).localeCompare(a.lastWatchedAt ?? a.dateCompleted ?? a.dateAdded))
+        .map((e) => e.tmdbId),
+    [entries],
+  );
+  const exclude = entries.map((e) => e.tmdbId);
+  const recUrl = SHOW_RECOMMENDATIONS && ready ? `/api/tmdb/discover?list=recommended&seeds=${seeds.join(",")}&exclude=${exclude.join(",")}` : null;
+  const recs = useApi<{ data: SeriesSummary[]; source: string; seeded: boolean }>(recUrl);
+  const seeded = recs.data ? recs.data.seeded : entries.length > 0;
+  const titleById = useMemo(() => new Map(entries.map((e) => [e.tmdbId, e.series.title])), [entries]);
+
+
+  return (
+    <div className="mx-auto max-w-[1440px] px-5 sm:px-8">
+      <h1 className="sr-only">SeriesVault</h1>
+      <Image src="/header.png?v=muted" alt="" width={2400} height={314} unoptimized priority className="mt-6 h-auto w-full select-none lg:mt-4" />
+
+      {error && <p className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
+
+      <section aria-label="Library overview" className="mt-8">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          <StatTile href="/library" icon={Library} label="In library" value={counts.total} loading={!ready} className="col-span-2 md:col-span-1" />
+          <StatTile href="/watching" icon={PlayCircle} label="Watching" value={counts.watching} loading={!ready} />
+          <StatTile href="/caught-up" icon={Hourglass} label="Caught up" value={counts.caughtUp} loading={!ready} />
+          <StatTile href="/pending" icon={Bookmark} label="Pending" value={counts.planned} loading={!ready} />
+          <StatTile href="/completed" icon={CheckCircle2} label="Completed" value={counts.completed} loading={!ready} />
+        </div>
+      </section>
+
+      {watching.length > 0 && (
+        <section className="mt-14">
+          <SectionHeader eyebrow="Pick up where you left off" title="Continue watching" href="/watching" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            {watching.map((e) => (
+              <ContinueCard key={e.tmdbId} entry={e} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {pending.length > 0 && (
+        <section className="mt-14">
+          <SectionHeader eyebrow="Saved for later" title="Pending" href="/pending" />
+          <Shelf resetKey={pendingByRating.map((e) => e.tmdbId).join(",")}>
+            {pendingByRating.map((e) => (
+              <LibraryCard key={e.tmdbId} entry={e} info={live[e.tmdbId]} showStatus={false} className="w-[140px] shrink-0 snap-start sm:w-[164px]" />
+            ))}
+          </Shelf>
+        </section>
+      )}
+
+      {SHOW_RECOMMENDATIONS && (
+        <section className="mt-14">
+          <SectionHeader
+            eyebrow={seeded ? "Based on your best-rated finished series · IMDb 8+" : "Popular this week · IMDb 8+"}
+            title={seeded ? "Recommended for you" : "Start with these"}
+            href="/search"
+          />
+          {recs.error ? (
+            <div className="rounded-2xl border border-ink/[0.06] bg-card p-6 text-sm text-muted-foreground">
+              Recommendations are unavailable right now.{" "}
+              <button className="text-primary underline-offset-4 hover:underline" onClick={recs.retry}>
+                Try again
+              </button>
+            </div>
+          ) : !recs.data ? (
+            <Shelf>
+              {Array.from({ length: 7 }, (_, i) => (
+                <div key={i} className="w-[140px] shrink-0 sm:w-[164px]">
+                  <Skeleton className="aspect-[2/3]" />
+                  <Skeleton className="mt-3 h-3.5 w-3/4" />
+                </div>
+              ))}
+            </Shelf>
+          ) : recs.data.data.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No suggestions with an IMDb rating of 8.0 or higher right now. Explore the catalogue in Discover.</p>
+          ) : (
+            <Shelf>
+              {recs.data.data.slice(0, 18).map((r) => (
+                <DiscoverCard
+                  key={r.tmdbId}
+                  item={r}
+                  because={r.recommendedBy?.map((id) => titleById.get(id)).filter((t): t is string => !!t)}
+                  className="w-[140px] shrink-0 snap-start sm:w-[164px]"
+                />
+              ))}
+            </Shelf>
+          )}
+          {recs.data?.source === "demo" && <DemoNotice />}
+        </section>
+      )}
+
+      <ReleaseCalendar />
+    </div>
+  );
+}
+
+function StatTile({ href, icon: Icon, label, value, loading, className }: { href: string; icon: typeof Library; label: string; value: number; loading?: boolean; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn("group relative overflow-hidden rounded-2xl border border-ink/[0.06] bg-card p-4 transition-colors hover:border-ink/15 sm:p-5", className)}
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+        <Icon className="h-4 w-4 text-muted-foreground/70" />
+      </div>
+      {loading ? <Skeleton className="mt-3 h-9 w-12" /> : <p className="mt-2 font-display text-[40px] leading-none tabular-nums">{value}</p>}
+    </Link>
+  );
+}
+
+export function DemoNotice({ className }: { className?: string }) {
+  return (
+    <p className={cn("mt-4 text-xs text-muted-foreground", className)}>
+      Showing the bundled demo catalogue. Add <code className="rounded bg-ink/5 px-1">TMDB_API_READ_ACCESS_TOKEN</code> to load live TMDB data and posters.{" "}
+      <Link href="/settings#integrations" className="text-primary hover:underline">
+        Integration status
+      </Link>
+    </p>
+  );
+}
