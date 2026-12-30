@@ -155,7 +155,7 @@ export function LibraryFilters({
   }, [forCollections]);
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
+    <div className="mb-2 flex flex-wrap items-center gap-1.5 sm:mb-6 sm:gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.airing.length > 0 && "border-primary/40 bg-primary/10")}>

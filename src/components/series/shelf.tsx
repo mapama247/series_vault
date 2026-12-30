@@ -23,18 +23,28 @@ export function SectionHeader({ title, eyebrow, href, action }: { title: string;
 }
 
 /**
- * Horizontally scrolling row that bleeds to the viewport edge. Scroll padding
- * matches the side padding so snapping keeps the first card on the page margin.
+ * Horizontally scrolling row that bleeds to the viewport edge. It scrolls
+ * freely, without snapping: snapping made slow swipes jump a whole card.
  */
 export function Shelf({ children, className, resetKey }: { children: React.ReactNode; className?: string; resetKey?: string }) {
-  // When the cards re-order (e.g. once ratings load), scroll snapping would keep
-  // the old first card in view; go back to the start instead.
+  // When the cards re-order (e.g. once ratings load), go back to the start,
+  // but never once the user has touched the row: that would yank it away.
   const ref = useRef<HTMLDivElement>(null);
+  const touched = useRef(false);
   useLayoutEffect(() => {
-    if (ref.current) ref.current.scrollLeft = 0;
+    if (ref.current && !touched.current) ref.current.scrollLeft = 0;
   }, [resetKey]);
+  const touch = () => {
+    touched.current = true;
+  };
   return (
-    <div ref={ref} className={cn("scrollbar-none -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8", className)}>
+    <div
+      ref={ref}
+      onPointerDown={touch}
+      onTouchStart={touch}
+      onWheel={touch}
+      className={cn("scrollbar-none -mx-5 flex gap-4 overflow-x-auto overscroll-x-contain px-5 pb-2 sm:-mx-8 sm:px-8", className)}
+    >
       {children}
     </div>
   );

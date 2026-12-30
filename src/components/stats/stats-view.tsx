@@ -57,9 +57,9 @@ export function StatsView() {
         <Kpi label="Series completed" value={stats.seriesCompleted} />
       </div>
 
-      <div className="mt-4 grid gap-4 sm:mt-6 lg:grid-cols-2">
+      <div className="mt-3 grid gap-4 sm:mt-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader className="pt-3 sm:pt-5">
             <CardTitle>Library breakdown</CardTitle>
           </CardHeader>
           <CardContent>

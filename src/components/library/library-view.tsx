@@ -156,7 +156,7 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
 
   return (
     <div className="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:pt-4">
-      <header className="mb-6">
+      <header className="mb-3 sm:mb-6">
         {/* "/library?status=dropped" shares this page, so it takes the list's name. */}
         <h1 className="font-display text-5xl leading-none tracking-tight">{fixedStatus || status === "all" ? title : STATUS_LABELS[status]}</h1>
       </header>

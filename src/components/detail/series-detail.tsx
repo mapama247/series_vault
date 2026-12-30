@@ -80,17 +80,17 @@ export function SeriesDetail({ initial, source, tmdbId }: { initial: Series | nu
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-background/10" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/30 to-transparent" />
         </div>
-        <div className="mx-auto max-w-[1440px] px-5 pt-5 sm:px-8 lg:pt-2">
+        <div className="mx-auto max-w-[1440px] px-5 pt-1 sm:px-8 sm:pt-5 lg:pt-2">
           <Button variant="ghost" size="sm" className="-ml-2 text-muted-foreground" onClick={() => history.length > 1 ? history.back() : (location.href = "/library")}>
             <ArrowLeft /> Back
           </Button>
-          <div className="flex flex-col gap-8 pb-10 pt-6 sm:pt-[14vh] md:flex-row md:items-end md:pt-[180px]">
+          <div className="flex flex-col gap-4 pb-6 pt-1 sm:gap-8 sm:pb-10 sm:pt-[14vh] md:flex-row md:items-end md:pt-[180px]">
             <Poster path={series.posterPath} title={series.title} year={yearOf(series.firstAirDate)} priority sizes="(max-width: 768px) 40vw, 260px" className="w-[150px] shrink-0 shadow-[0_30px_60px_-20px_rgb(var(--shadow)/0.6)] sm:w-[200px] md:w-[240px]" />
             <div className="min-w-0 flex-1">
               <h1 className="font-display text-5xl leading-[0.92] tracking-tight text-balance sm:text-6xl lg:text-7xl">{series.title}</h1>
               {series.originalTitle && series.originalTitle !== series.title && <p className="mt-2 text-sm italic text-foreground/60">{series.originalTitle}</p>}
               {series.genres.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
+                <div className="mt-3 flex flex-wrap gap-2 sm:mt-4">
                   {series.genres.map((g) => (
                     <Badge key={g} variant="outline" className="border-ink/15 bg-background/30 text-foreground/80 backdrop-blur">
                       {g}
@@ -98,18 +98,18 @@ export function SeriesDetail({ initial, source, tmdbId }: { initial: Series | nu
                   ))}
                 </div>
               )}
-              <p className="mt-4 text-sm text-foreground/70">{meta.size.join("  ·  ")}</p>
+              <p className="mt-3 text-sm text-foreground/70 sm:mt-4">{meta.size.join("  ·  ")}</p>
               {meta.runtime && <p className="mt-1 text-sm text-foreground/70">{meta.runtime}</p>}
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-5">
                 <RatingsStrip series={series} />
                 <WatchLogos series={series} />
               </div>
-              <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-6 sm:gap-3">
                 <LibraryStatusControl tmdbId={tmdbId} series={series} size="lg" />
                 <AiringNote series={series} />
               </div>
               {entry && totalEpisodes(series) > 0 && (
-                <div className="mt-6 flex max-w-md items-center gap-3">
+                <div className="mt-4 flex max-w-md items-center gap-3 sm:mt-6">
                   <Progress value={pct} label="Series progress" />
                   <span className="shrink-0 text-xs tabular-nums text-foreground/70">{pct}%</span>
                 </div>

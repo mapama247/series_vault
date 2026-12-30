@@ -44,11 +44,14 @@ export function HomeDashboard() {
   }, [entries, snapshot.watched]);
   const pending = useMemo(() => entries.filter((e) => e.status === "planned"), [entries]);
   const live = useLiveInfo(useMemo(() => pending.map((e) => e.tmdbId).sort((a, b) => a - b), [pending]));
-  // Best-rated first, so the shelf doubles as "what to start next"; unrated series go last.
-  const pendingByRating = useMemo(
-    () => [...pending].sort((a, b) => (live[b.tmdbId]?.imdbRating ?? -1) - (live[a.tmdbId]?.imdbRating ?? -1) || a.series.title.localeCompare(b.series.title)),
-    [pending, live],
-  );
+  // Best-rated first, so the shelf doubles as "what to start next"; unrated
+  // series go last. Ratings arrive in batches: sort once they all have, so the
+  // row re-orders only once instead of shuffling under the user's finger.
+  const pendingByRating = useMemo(() => {
+    const loaded = pending.every((e) => live[e.tmdbId] !== undefined);
+    const rating = (id: number) => (loaded ? (live[id]?.imdbRating ?? -1) : 0);
+    return [...pending].sort((a, b) => rating(b.tmdbId) - rating(a.tmdbId) || a.series.title.localeCompare(b.series.title));
+  }, [pending, live]);
   const counts = {
     total: entries.length,
     watching: watching.length,
