@@ -22,22 +22,26 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(params.get("error") ? { kind: "error", text: "Sign-in didn't complete. The link may have expired or the Google sign-in was cancelled." } : null);
 
-  // Show "Continue with Google" only once the provider is enabled in Supabase,
-  // so an unconfigured project never offers a button that fails.
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  // Offer only the sign-in methods enabled in Supabase (Authentication → Sign In / Providers),
+  // so the page never shows a button or form that would fail. Turning the Email provider off
+  // there makes the page Google-only. If the settings can't be read, fall back to email.
+  const [providers, setProviders] = useState<{ google: boolean; email: boolean } | null>(null);
   useEffect(() => {
     if (!sb) return;
     let cancelled = false;
     fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_ANON_KEY } })
       .then((r) => (r.ok ? r.json() : null))
       .then((settings: { external?: Record<string, boolean> } | null) => {
-        if (!cancelled) setGoogleEnabled(Boolean(settings?.external?.google));
+        if (cancelled) return;
+        setProviders(settings ? { google: Boolean(settings.external?.google), email: settings.external?.email !== false } : { google: false, email: true });
       })
-      .catch(() => {});
+      .catch(() => !cancelled && setProviders({ google: false, email: true }));
     return () => {
       cancelled = true;
     };
   }, [sb]);
+  const googleEnabled = Boolean(providers?.google);
+  const emailEnabled = Boolean(providers?.email);
 
   const signInWithGoogle = async () => {
     if (!sb) return;
@@ -102,39 +106,52 @@ export function LoginForm() {
           </div>
         ) : (
           <form onSubmit={submit} className="mt-8 space-y-4 rounded-2xl border border-ink/[0.06] bg-card p-6">
-            {googleEnabled && (
-              <>
-                <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={signInWithGoogle}>
-                  <GoogleIcon /> Continue with Google
-                </Button>
-                <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
-                  <span className="h-px flex-1 bg-ink/[0.08]" /> or <span className="h-px flex-1 bg-ink/[0.08]" />
-                </div>
-              </>
-            )}
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-            </div>
-            {mode !== "magic" && (
-              <div className="grid gap-2">
-                <Label htmlFor="password">Password</Label>
-                <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+            {!providers && (
+              <div className="flex justify-center py-3 text-muted-foreground" aria-label="Loading sign-in options">
+                <Loader2 className="h-5 w-5 animate-spin" />
               </div>
             )}
-            {message && <p className={message.kind === "error" ? "text-sm text-destructive" : "text-sm text-gold-soft"} role="status">{message.text}</p>}
-            <Button type="submit" className="w-full" size="lg" disabled={busy}>
-              {busy && <Loader2 className="animate-spin" />}
-              {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}
-            </Button>
-            <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
-              <button type="button" className="hover:text-foreground" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>
-                {mode === "signup" ? "Have an account? Sign in" : "Create an account"}
-              </button>
-              <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setMode(mode === "magic" ? "signin" : "magic")}>
-                <Mail className="h-3 w-3" /> {mode === "magic" ? "Use password" : "Magic link"}
-              </button>
-            </div>
+            {providers && !googleEnabled && !emailEnabled && (
+              <p className="text-sm text-muted-foreground">Sign-in is currently turned off. Ask the owner of this SeriesVault for access.</p>
+            )}
+            {googleEnabled && (
+              <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={signInWithGoogle}>
+                <GoogleIcon /> Continue with Google
+              </Button>
+            )}
+            {googleEnabled && emailEnabled && (
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
+                <span className="h-px flex-1 bg-ink/[0.08]" /> or <span className="h-px flex-1 bg-ink/[0.08]" />
+              </div>
+            )}
+            {!emailEnabled && message && <p className="text-sm text-destructive" role="status">{message.text}</p>}
+            {emailEnabled && (
+            <>
+              <div className="grid gap-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              {mode !== "magic" && (
+                <div className="grid gap-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
+              )}
+              {message && <p className={message.kind === "error" ? "text-sm text-destructive" : "text-sm text-gold-soft"} role="status">{message.text}</p>}
+              <Button type="submit" className="w-full" size="lg" disabled={busy}>
+                {busy && <Loader2 className="animate-spin" />}
+                {mode === "signin" ? "Sign in" : mode === "signup" ? "Create account" : "Email me a link"}
+              </Button>
+              <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground">
+                <button type="button" className="hover:text-foreground" onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>
+                  {mode === "signup" ? "Have an account? Sign in" : "Create an account"}
+                </button>
+                <button type="button" className="inline-flex items-center gap-1 hover:text-foreground" onClick={() => setMode(mode === "magic" ? "signin" : "magic")}>
+                  <Mail className="h-3 w-3" /> {mode === "magic" ? "Use password" : "Magic link"}
+                </button>
+              </div>
+            </>
+            )}
           </form>
         )}
       </div>
