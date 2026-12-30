@@ -17,7 +17,7 @@ export function StatusBadge({ status, className }: { status: SeriesStatus; class
         className,
       )}
     >
-      <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[status])} />
+      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STATUS_DOT[status])} />
       {STATUS_LABELS[status]}
     </span>
   );

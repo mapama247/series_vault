@@ -171,11 +171,12 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
               href={t.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1.5 text-[13px] transition-colors sm:shrink-0 sm:justify-start sm:gap-2 sm:px-4 sm:text-sm",
+                "inline-flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-1.5 py-1.5 text-[13px] transition-colors sm:shrink-0 sm:justify-start sm:gap-2 sm:px-4 sm:text-sm",
                 active ? "border-primary/40 bg-primary/10 text-foreground" : "border-ink/[0.07] text-muted-foreground hover:border-ink/15 hover:text-foreground",
               )}
             >
-              {t.status !== "all" && <span className={cn("h-1.5 w-1.5 rounded-full", STATUS_DOT[t.status])} />}
+              {/* shrink-0: in the longest labels flexbox squeezed the dot to nothing. */}
+              {t.status !== "all" && <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STATUS_DOT[t.status])} />}
               {t.label}
               <span className="text-xs tabular-nums opacity-60">{ready ? count : "·"}</span>
             </Link>

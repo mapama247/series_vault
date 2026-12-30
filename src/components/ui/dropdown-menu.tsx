@@ -4,8 +4,57 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const DropdownMenu = DropdownMenuPrimitive.Root;
-const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
+/*
+ * Radix opens a menu on pointerdown, before the browser knows whether a
+ * finger is tapping or starting to scroll, so swiping over a menu button
+ * opened the menu. On touch and pen the trigger therefore opens on click,
+ * which the browser only sends for a tap. Mouse and keyboard are unchanged.
+ */
+const MenuOpen = React.createContext<{ setOpen: (fn: (open: boolean) => boolean) => void } | null>(null);
+
+function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) {
+  const [inner, setInner] = React.useState(defaultOpen ?? false);
+  const open = openProp ?? inner;
+  const change = React.useCallback(
+    (next: boolean) => {
+      if (openProp === undefined) setInner(next);
+      onOpenChange?.(next);
+    },
+    [openProp, onOpenChange],
+  );
+  const ctx = React.useMemo(() => ({ setOpen: (fn: (open: boolean) => boolean) => change(fn(open)) }), [change, open]);
+  return (
+    <MenuOpen.Provider value={ctx}>
+      <DropdownMenuPrimitive.Root open={open} onOpenChange={change} {...props} />
+    </MenuOpen.Provider>
+  );
+}
+
+const DropdownMenuTrigger = React.forwardRef<
+  React.ElementRef<typeof DropdownMenuPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Trigger>
+>(({ onPointerDown, onClick, ...props }, ref) => {
+  const menu = React.useContext(MenuOpen);
+  const touch = React.useRef(false);
+  return (
+    <DropdownMenuPrimitive.Trigger
+      ref={ref}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        touch.current = e.pointerType !== "mouse";
+        // Radix skips its own handler when this one prevents the default.
+        if (touch.current) e.preventDefault();
+      }}
+      onClick={(e) => {
+        onClick?.(e);
+        if (touch.current && !e.defaultPrevented) menu?.setOpen((o) => !o);
+        touch.current = false;
+      }}
+      {...props}
+    />
+  );
+});
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger";
 
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
