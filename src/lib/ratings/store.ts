@@ -47,7 +47,7 @@ export async function getStoredProviderRatingsMany(tmdbIds: number[], provider: 
         .in("series.tmdb_id", chunk)
         .eq("provider", provider)
         .is("entered_by", null)
-        // Stale rows fall through to live providers; the dataset sync refreshes weekly.
+        // Stale rows fall through to live providers; the dataset sync refreshes daily.
         .gte("last_updated", since);
       if (error || !data) return;
       for (const r of data as unknown as (RatingRow & { series: { tmdb_id: number } })[]) {

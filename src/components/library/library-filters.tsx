@@ -153,7 +153,6 @@ export function LibraryFilters({
     for (const e of forCollections) counts.set(e.status, (counts.get(e.status) ?? 0) + 1);
     return counts;
   }, [forCollections]);
-  const shownPlatforms = platforms.filter((x) => x.p && filters.platforms.includes(x.id));
 
   return (
     <div className="mb-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -161,7 +160,6 @@ export function LibraryFilters({
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.airing.length > 0 && "border-primary/40 bg-primary/10")}>
             Status
-            {filters.airing.length > 0 && <span className="tabular-nums">· {filters.airing.length}</span>}
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
@@ -180,19 +178,8 @@ export function LibraryFilters({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.platforms.length > 0 && "border-primary/40 bg-primary/10")}>
-            {shownPlatforms.length > 0 ? (
-              <span className="flex items-center -space-x-1">
-                {shownPlatforms.slice(0, 4).map(({ id, p }) => (
-                  <ProviderLogo key={id} path={p!.logoPath} name={p!.name} size={18} className="rounded-[5px] ring-2 ring-background" />
-                ))}
-                {filters.platforms.includes(OTHER_PLATFORMS) && <span className="pl-2">Other</span>}
-              </span>
-            ) : filters.platforms.includes(OTHER_PLATFORMS) ? (
-              "Other platforms"
-            ) : (
-              "Platform"
-            )}
-            {filters.platforms.length > 4 && <span className="tabular-nums">+{filters.platforms.length - 4}</span>}
+            {/* Same label whether or not a filter is on: the colour shows it, and the width never changes. */}
+            Platform
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
@@ -229,7 +216,6 @@ export function LibraryFilters({
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.collections.length > 0 && "border-primary/40 bg-primary/10")}>
               Collection
-              {filters.collections.length > 0 && <span className="tabular-nums">· {filters.collections.length}</span>}
               <ChevronDown className="h-3.5 w-3.5 opacity-60" />
             </Button>
           </DropdownMenuTrigger>

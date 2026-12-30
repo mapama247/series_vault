@@ -78,7 +78,7 @@ Ratings are never invented. Every rating is matched by **IMDb ID**, never by tit
 
 | Provider | Access route implemented | Notes |
 |---|---|---|
-| IMDb | 1) IMDb's official **non-commercial datasets**, loaded by `npm run ratings:imdb-sync`. 2) **OMDb API** (licensed key). | The datasets are for personal, non-commercial use only. Run the sync weekly. Stored rows count as fresh for 8 days. |
+| IMDb | 1) IMDb's official **non-commercial datasets**, loaded daily by the Vercel cron `/api/cron/imdb-ratings` (or by hand with `npm run ratings:imdb-sync`). 2) **OMDb API** (licensed key). | The datasets are for personal, non-commercial use only. Stored rows count as fresh for 8 days. |
 
 Rotten Tomatoes and FilmAffinity are not included: neither has a public API, OMDb rarely carries Rotten Tomatoes scores for TV, and scraping either site is not permitted.
 
@@ -124,7 +124,7 @@ scripts/               IMDb dataset sync
 
 1. Import the repository and add the environment variables above (mark the secrets as server-only).
 2. Run the Supabase migrations and set the auth redirect URL to `https://<domain>/auth/callback`.
-3. Optional: schedule `ratings:imdb-sync` weekly, for example with GitHub Actions or a Supabase cron calling a small job.
+3. The Vercel cron in `vercel.json` imports IMDb ratings daily at 09:30 UTC; it needs `SUPABASE_SERVICE_ROLE_KEY` (and `CRON_SECRET`) set in Vercel.
 
 ## Attribution
 

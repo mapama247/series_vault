@@ -137,15 +137,15 @@ export function SettingsView() {
         <Card>
           <CardHeader>
             <CardTitle>Your data</CardTitle>
-            <CardDescription>Export, back up or import your library. Imports match series by TMDB ID.</CardDescription>
+            <CardDescription>Export, back up or import your library.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" disabled={!entries.length} onClick={() => download(`seriesvault-library-${stamp}.csv`, toCsv(entries, snapshot.watched), "text/csv;charset=utf-8")}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <Button variant="secondary" className="px-3 sm:px-5" disabled={!entries.length} onClick={() => download(`seriesvault-library-${stamp}.csv`, toCsv(entries, snapshot.watched), "text/csv;charset=utf-8")}>
                 <Download /> Export CSV
               </Button>
-              <Button variant="secondary" disabled={!entries.length} onClick={() => download(`seriesvault-backup-${stamp}.json`, JSON.stringify(snapshot, null, 2), "application/json")}>
-                <FileJson /> Full backup (JSON)
+              <Button variant="secondary" className="px-3 sm:px-5" disabled={!entries.length} onClick={() => download(`seriesvault-backup-${stamp}.json`, JSON.stringify(snapshot, null, 2), "application/json")}>
+                <FileJson /> Export JSON
               </Button>
             </div>
             <div className="rounded-xl border border-dashed border-ink/[0.1] p-4">

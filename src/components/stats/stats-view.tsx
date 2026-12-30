@@ -99,7 +99,7 @@ export function StatsView() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[1440px] px-5 pt-4 sm:px-8 sm:pt-6 lg:pt-4">
-      <header className="mb-5 flex items-end justify-between gap-4 sm:mb-8">
+      <header className="mb-3 flex items-end justify-between gap-4 sm:mb-8">
         <div>
           <h1 className="font-display text-5xl leading-none tracking-tight">Statistics</h1>
           <p className="mt-2 text-sm text-muted-foreground">Your viewing life, in numbers.</p>

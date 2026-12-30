@@ -12,6 +12,7 @@ import { SectionHeader, Shelf } from "@/components/series/shelf";
 import { useApi } from "@/hooks/use-api";
 import { useLiveInfo } from "@/hooks/use-live-info";
 import { ReleaseCalendar } from "./release-calendar";
+import { episodeKey, nextUnwatched } from "@/lib/library/progress";
 import type { SeriesSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -22,15 +23,25 @@ import { cn } from "@/lib/utils";
 const SHOW_RECOMMENDATIONS = false;
 
 export function HomeDashboard() {
-  const { entries, ready, error } = useLibrary();
+  const { entries, snapshot, ready, error } = useLibrary();
 
-  const watching = useMemo(
-    () =>
-      entries
-        .filter((e) => e.status === "watching")
-        .sort((a, b) => (b.lastWatchedAt ?? b.dateAdded).localeCompare(a.lastWatchedAt ?? a.dateAdded)),
-    [entries],
-  );
+  // Series stopped partway through a season come first: those are the ones in
+  // progress. A series whose next episode starts a new season was most likely
+  // finished long ago and has new episodes since. Each group: most recent first.
+  const watching = useMemo(() => {
+    const midSeason = (e: (typeof entries)[number]) => {
+      const watched = snapshot.watched[e.tmdbId] ?? {};
+      const next = nextUnwatched(e.series, watched);
+      if (!next) return false;
+      const season = e.series.seasons.find((s) => s.season_number === next.season);
+      return Array.from({ length: season?.episode_count ?? 0 }, (_, i) => i + 1).some((n) => watched[episodeKey(next.season, n)]);
+    };
+    return entries
+      .filter((e) => e.status === "watching")
+      .map((e) => ({ e, mid: midSeason(e) }))
+      .sort((a, b) => Number(b.mid) - Number(a.mid) || (b.e.lastWatchedAt ?? b.e.dateAdded).localeCompare(a.e.lastWatchedAt ?? a.e.dateAdded))
+      .map(({ e }) => e);
+  }, [entries, snapshot.watched]);
   const pending = useMemo(() => entries.filter((e) => e.status === "planned"), [entries]);
   const live = useLiveInfo(useMemo(() => pending.map((e) => e.tmdbId).sort((a, b) => a - b), [pending]));
   // Best-rated first, so the shelf doubles as "what to start next"; unrated series go last.
@@ -86,7 +97,8 @@ export function HomeDashboard() {
         <section className="mt-9 sm:mt-14">
           <SectionHeader eyebrow="Pick up where you left off" title="Continue watching" href="/watching" />
           <div className="grid grid-cols-2 gap-3 sm:gap-5">
-            {watching.map((e) => (
+            {/* Three rows at most; "See all" opens the full Watching list. */}
+            {watching.slice(0, 6).map((e) => (
               <ContinueCard key={e.tmdbId} entry={e} />
             ))}
           </div>

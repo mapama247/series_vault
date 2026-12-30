@@ -31,7 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <div className="flex min-h-0 flex-1 flex-col lg:pl-[248px]">
         <TopBar />
-        <main id="main" ref={mainRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 lg:pb-16">
+        <main id="main" ref={mainRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-4 sm:pb-10 lg:pb-16">
           {children}
         </main>
       </div>
