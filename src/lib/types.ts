@@ -17,6 +17,8 @@ export interface SeasonInfo {
   name: string;
   air_date: string | null;
   poster_path?: string | null;
+  /** Minutes per episode from TMDB, index 0 = episode 1; null where TMDB has none. */
+  runtimes?: (number | null)[];
 }
 
 export interface WatchProvider {

@@ -34,7 +34,7 @@ const SHORT: Record<RatingProviderId, string> = { imdb: "IMDb" };
 
 /**
  * The IMDb score. Real values only: a
- * missing score reads "Not available" and, for library series, can be entered
+ * missing score reads "Not avail." (short, to clear the edit button) and, for library series, can be entered
  * by hand. Source and retrieval time are in each score's tooltip.
  */
 export function RatingsStrip({ series, className }: { series: Series; className?: string }) {
@@ -73,7 +73,7 @@ export function RatingsStrip({ series, className }: { series: Series; className?
                     {slot.scale === 10 && <span className="text-[11px] text-muted-foreground">/10</span>}
                   </span>
                 ) : (
-                  <span className="block text-sm font-medium leading-tight text-muted-foreground">Not available</span>
+                  <span className="block pr-6 text-sm font-medium leading-tight text-muted-foreground">Not avail.</span>
                 )}
                 <span className="mt-1 block truncate text-[11px] text-muted-foreground">
                   {value?.voteCount != null ? `${compactNumber(value.voteCount)} votes` : isManual ? "Entered manually" : SHORT[id]}

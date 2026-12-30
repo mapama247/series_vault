@@ -36,16 +36,18 @@ export function SeriesDetail({ initial, source, tmdbId }: { initial: Series | nu
     if (ready && entry && initial && source === "tmdb") refreshSeries(initial);
   }, [ready, entry, initial, source, refreshSeries]);
 
+  // Two lines: when it aired and how big it is, then the typical episode length.
   const meta = useMemo(() => {
-    if (!series) return [];
+    if (!series) return { size: [], runtime: null };
     const seasons = regularSeasons(series).length || series.totalSeasons;
-    return [
-      yearOf(series.firstAirDate) + (series.lastAirDate && !series.inProduction && yearOf(series.lastAirDate) !== yearOf(series.firstAirDate) ? `–${yearOf(series.lastAirDate)}` : series.inProduction ? "–" : ""),
-      `${seasons} season${seasons === 1 ? "" : "s"}`,
-      `${totalEpisodes(series)} episodes`,
-      series.episodeRunTime ? `${series.episodeRunTime} min` : null,
-      series.networks[0],
-    ].filter(Boolean) as string[];
+    return {
+      size: [
+        yearOf(series.firstAirDate) + (series.lastAirDate && !series.inProduction && yearOf(series.lastAirDate) !== yearOf(series.firstAirDate) ? `–${yearOf(series.lastAirDate)}` : series.inProduction ? "–" : ""),
+        `${seasons} season${seasons === 1 ? "" : "s"}`,
+        `${totalEpisodes(series)} episodes`,
+      ].filter(Boolean) as string[],
+      runtime: series.episodeRunTime ? `About ${series.episodeRunTime} min per episode` : null,
+    };
   }, [series]);
 
   if (!series) {
@@ -96,12 +98,13 @@ export function SeriesDetail({ initial, source, tmdbId }: { initial: Series | nu
                   ))}
                 </div>
               )}
-              <p className="mt-4 text-sm text-foreground/70">{meta.join("  ·  ")}</p>
+              <p className="mt-4 text-sm text-foreground/70">{meta.size.join("  ·  ")}</p>
+              {meta.runtime && <p className="mt-1 text-sm text-foreground/70">{meta.runtime}</p>}
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <RatingsStrip series={series} />
                 <WatchLogos series={series} />
               </div>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
                 <LibraryStatusControl tmdbId={tmdbId} series={series} size="lg" />
                 <AiringNote series={series} />
               </div>

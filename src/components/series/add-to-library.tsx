@@ -83,7 +83,7 @@ export function LibraryStatusControl({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size={size} variant="secondary" className={className}>
+          <Button size={size} variant="secondary" className={cn("gap-1.5 px-3.5 text-sm sm:gap-2 sm:px-6 sm:text-[15px]", className)}>
             <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[entry.status])} />
             {STATUS_LABELS[entry.status]}
             <ChevronDown className="opacity-60" />

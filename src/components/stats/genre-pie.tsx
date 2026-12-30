@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 type Measure = "series" | "episodes";
@@ -33,6 +33,8 @@ const MIN_LABEL_SHARE = 0.045;
 export function GenrePie({ genres }: { genres: { genre: string; series: number; episodes: number }[] }) {
   const [measure, setMeasure] = useState<Measure>("series");
   const [hover, setHover] = useState<number | null>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [tipWidth, setTipWidth] = useState(0);
 
   const slices = useMemo<Slice[]>(() => {
     // Top genres by episodes keep the same colour and position in both views.
@@ -72,6 +74,14 @@ export function GenrePie({ genres }: { genres: { genre: string; series: number; 
     return `M${R},${R} L${x0},${y0} A${R},${R} 0 ${end - start > Math.PI ? 1 : 0} 1 ${x1},${y1} Z`;
   };
   const active = hover !== null ? arcs[hover] : null;
+  const tipText = active ? `${active.s.genre} · ${pct(active.s[measure])}% · ${unit(active.s[measure])}` : "";
+  // Measure the tooltip so it can be kept inside the chart instead of
+  // hanging off the screen for slices at the left or right edge.
+  useLayoutEffect(() => {
+    setTipWidth(tipRef.current?.offsetWidth ?? 0);
+  }, [tipText]);
+  const tip = active ? point((active.start + active.end) / 2, R * 0.9) : null;
+  const tipLeft = tip ? (tipWidth >= SIZE ? (SIZE - tipWidth) / 2 : Math.min(Math.max(tip[0] - tipWidth / 2, 0), SIZE - tipWidth)) : 0;
 
   return (
     <div>
@@ -123,8 +133,9 @@ export function GenrePie({ genres }: { genres: { genre: string; series: number; 
           </svg>
           {active && (
             <div
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-lg border border-ink/[0.08] bg-popover px-2.5 py-1.5 text-xs shadow-xl"
-              style={{ left: point((active.start + active.end) / 2, R * 0.9)[0], top: point((active.start + active.end) / 2, R * 0.9)[1] - 6 }}
+              ref={tipRef}
+              className="pointer-events-none absolute z-10 -translate-y-full whitespace-nowrap rounded-lg border border-ink/[0.08] bg-popover px-2.5 py-1.5 text-xs shadow-xl"
+              style={{ left: tipLeft, top: tip![1] - 6 }}
             >
               <span className="font-medium text-foreground">{active.s.genre}</span>
               <span className="text-muted-foreground">

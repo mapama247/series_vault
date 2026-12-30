@@ -84,10 +84,46 @@ export async function tmdbImdbId(tmdbId: number): Promise<string | null> {
   return d.imdb_id || null;
 }
 
-export async function tmdbDetails(tmdbId: number, region = "US"): Promise<Series> {
+/** Middle value, so one long finale or short special can't skew the typical length. */
+const median = (xs: number[]) => {
+  if (xs.length === 0) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  const mid = s.length >> 1;
+  return Math.round(s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2);
+};
+
+/**
+ * Every episode's runtime, by season number. TMDB returns up to 20 appended
+ * seasons per request, so long series take a few requests.
+ */
+async function episodeRuntimes(tmdbId: number, seasonNumbers: number[]): Promise<Map<number, (number | null)[]>> {
+  const out = new Map<number, (number | null)[]>();
+  for (let i = 0; i < seasonNumbers.length; i += 20) {
+    const chunk = seasonNumbers.slice(i, i + 20);
+    const d = await tmdbFetch<Record<string, TmdbSeason | undefined>>(`/tv/${tmdbId}`, { append_to_response: chunk.map((n) => `season/${n}`).join(",") }, 3600 * 6);
+    for (const n of chunk) {
+      const season = d[`season/${n}`];
+      if (!season) continue;
+      const list: (number | null)[] = [];
+      for (const e of season.episodes) if (e.episode_number > 0) list[e.episode_number - 1] = e.runtime && e.runtime > 0 ? e.runtime : null;
+      out.set(n, Array.from(list, (x) => x ?? null));
+    }
+  }
+  return out;
+}
+
+/** Full details. With `runtimes`, every episode's length is fetched too (for stored library series). */
+export async function tmdbDetails(tmdbId: number, region = "US", { runtimes = false }: { runtimes?: boolean } = {}): Promise<Series> {
   const d = await tmdbFetch<TmdbTvDetails>(`/tv/${tmdbId}`, { append_to_response: "external_ids,watch/providers" }, 3600 * 6);
   const providers = d["watch/providers"]?.results?.[region.toUpperCase()];
-  const runtime = d.episode_run_time?.[0] ?? d.last_episode_to_air?.runtime ?? null;
+  const byEpisode = runtimes
+    ? await episodeRuntimes(
+        tmdbId,
+        d.seasons.filter((s) => s.season_number > 0 && s.episode_count > 0).map((s) => s.season_number),
+      ).catch(() => new Map<number, (number | null)[]>())
+    : new Map<number, (number | null)[]>();
+  const known = [...byEpisode.values()].flat().filter((x): x is number => x !== null);
+  const runtime = median(known) ?? d.episode_run_time?.[0] ?? d.last_episode_to_air?.runtime ?? null;
   return {
     tmdbId: d.id,
     imdbId: d.external_ids?.imdb_id || null,
@@ -110,6 +146,7 @@ export async function tmdbDetails(tmdbId: number, region = "US"): Promise<Series
       name: s.name,
       air_date: s.air_date,
       poster_path: s.poster_path,
+      ...(byEpisode.has(s.season_number) ? { runtimes: byEpisode.get(s.season_number) } : {}),
     })),
     episodeRunTime: runtime,
     inProduction: d.in_production,

@@ -98,7 +98,7 @@ export function HomeDashboard() {
           <SectionHeader eyebrow="Saved for later" title="Pending" href="/pending" />
           <Shelf resetKey={pendingByRating.map((e) => e.tmdbId).join(",")}>
             {pendingByRating.map((e) => (
-              <LibraryCard key={e.tmdbId} entry={e} info={live[e.tmdbId]} showStatus={false} className="w-[140px] shrink-0 snap-start sm:w-[164px]" />
+              <LibraryCard key={e.tmdbId} entry={e} info={live[e.tmdbId]} showStatus={false} showPlatforms={false} className="w-[140px] shrink-0 snap-start sm:w-[164px]" />
             ))}
           </Shelf>
         </section>

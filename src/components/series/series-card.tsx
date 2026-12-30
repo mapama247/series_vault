@@ -71,6 +71,7 @@ export function LibraryCard({
   className,
   showStatus = true,
   showProgress = false,
+  showPlatforms = true,
 }: {
   entry: LibraryEntry;
   info?: SeriesLiveInfo | null;
@@ -79,6 +80,8 @@ export function LibraryCard({
   showStatus?: boolean;
   /** The progress bar on the poster; only the Watching grid shows it. */
   showProgress?: boolean;
+  /** Streaming platform logos; off on Home, where they crowd the shelf. */
+  showPlatforms?: boolean;
 }) {
   const { watchedFor } = useLibrary();
   const w = watchedFor(entry.tmdbId);
@@ -105,7 +108,7 @@ export function LibraryCard({
           <div className="flex min-h-[18px] items-center gap-2">
             <ImdbScore info={info} />
             <AiringEmoji info={info} />
-            <ProviderLogos info={info} max={3} size={18} className="ml-auto" />
+            {showPlatforms && <ProviderLogos info={info} max={3} size={18} className="ml-auto" />}
           </div>
         )}
       </div>

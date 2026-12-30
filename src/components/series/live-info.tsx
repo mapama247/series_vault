@@ -105,53 +105,41 @@ function localDay(date: string): Date | null {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
 }
 
-function dayLabel(day: Date, today: Date): string {
-  const sameYear = day.getFullYear() === today.getFullYear();
-  return day.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
-}
-
-function untilLabel(day: Date, today: Date): string | null {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const days = Math.round((day.getTime() - start.getTime()) / 86_400_000);
-  if (days < 0) return null;
-  if (days === 0) return "today";
-  if (days === 1) return "tomorrow";
-  if (days < 14) return `in ${days} days`;
-  if (days < 60) return `in ${Math.round(days / 7)} weeks`;
-  return null;
+/** "7 Jan 2027": always with the year, never as an ambiguous 07-01. */
+function dayLabel(day: Date): string {
+  return day.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
 type AiringSeries = Pick<Series, "tmdbStatus" | "nextEpisodeToAir" | "lastEpisodeToAir" | "lastAirDate" | "seasons" | "totalSeasons">;
 
 /**
- * Where the series stands, in plain words, from TMDB data only: ended or
- * cancelled, or the next release when one is scheduled. Null when TMDB's
- * status is unknown, so nothing is guessed.
+ * Where the series stands, from TMDB data only: what is happening (`title`)
+ * and, for anything still to come, when (`detail`). Null when TMDB's status
+ * is unknown, so nothing is guessed.
  */
-export function airingSummary(s: AiringSeries, today = new Date()): { emoji: string; text: string } | null {
+export function airingSummary(s: AiringSeries): { emoji: string; title: string; detail?: string } | null {
   const seasons = regularSeasons(s).length || s.totalSeasons;
   const next = s.nextEpisodeToAir;
   const day = next?.airDate ? localDay(next.airDate) : null;
+  const when = day ? dayLabel(day) : "No date yet";
+  const seasonCode = (n: number) => `S${String(n).padStart(2, "0")}`;
   const upcoming = () => {
     if (!next) return null;
-    const until = day ? untilLabel(day, today) : null;
-    const when = day ? `${dayLabel(day, today)}${until ? ` · ${until}` : ""}` : null;
-    if (next.episode === 1) return { emoji: "⏳", text: when ? `Season ${next.season} premieres ${when}` : `Season ${next.season} announced · no release date yet` };
-    return { emoji: "📡", text: when ? `${episodeCode(next.season, next.episode)} airs ${when}` : `${episodeCode(next.season, next.episode)} is next · no release date yet` };
+    if (next.episode === 1) return { emoji: "⏳", title: `${seasonCode(next.season)} premieres`, detail: when };
+    return { emoji: "📡", title: day ? `${episodeCode(next.season, next.episode)} airs` : `${episodeCode(next.season, next.episode)} next`, detail: when };
   };
+  const year = s.lastAirDate?.slice(0, 4);
   switch (s.tmdbStatus) {
-    case "Ended": {
-      const year = s.lastAirDate?.slice(0, 4);
-      return { emoji: "🏁", text: year ? `Ended in ${year}` : "Ended" };
-    }
+    case "Ended":
+      return { emoji: "🏁", title: year ? `Ended in ${year}` : "Ended" };
     case "Canceled":
-      return { emoji: "🚫", text: `Cancelled after season ${s.lastEpisodeToAir?.season ?? seasons}` };
+      return { emoji: "🚫", title: year ? `Cancelled in ${year}` : "Cancelled" };
     case "Returning Series":
-      return upcoming() ?? { emoji: "⏳", text: `Season ${seasons + 1} expected · no release date yet` };
+      return upcoming() ?? { emoji: "⏳", title: `${seasonCode(seasons + 1)} expected`, detail: "No date yet" };
     case "In Production":
     case "Planned":
     case "Pilot":
-      return upcoming() ?? { emoji: "⏳", text: "In production · no release date yet" };
+      return upcoming() ?? { emoji: "⏳", title: "In production", detail: "No date yet" };
     default:
       return null;
   }
@@ -162,9 +150,19 @@ export function AiringNote({ series, className }: { series: AiringSeries; classN
   const state = airingSummary(series);
   if (!state) return null;
   return (
-    <p className={cn("inline-flex h-12 items-center gap-2.5 rounded-full border border-ink/15 bg-ink/10 px-5 text-[15px] font-medium backdrop-blur-md", className)}>
+    <p
+      aria-label={state.detail ? `${state.title}, ${state.detail}` : state.title}
+      className={cn("inline-flex h-12 items-center gap-2 rounded-full border border-ink/15 bg-ink/10 px-3.5 font-medium backdrop-blur-md sm:gap-2.5 sm:px-5", className)}
+    >
       <span aria-hidden>{state.emoji}</span>
-      {state.text}
+      {state.detail ? (
+        <span aria-hidden className="flex flex-col whitespace-nowrap text-[13px] leading-tight">
+          <span>{state.title}</span>
+          <span className="font-normal text-muted-foreground">{state.detail}</span>
+        </span>
+      ) : (
+        <span className="whitespace-nowrap text-[13px] sm:text-[15px]">{state.title}</span>
+      )}
     </p>
   );
 }

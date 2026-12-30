@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
-import type { LibraryEntry, LibrarySnapshot, ManualRating, RatingProviderId, Series, SeriesLiveInfo, SeriesStatus } from "@/lib/types";
+import type { LibraryEntry, LibrarySnapshot, ManualRating, RatingProviderId, SeasonInfo, Series, SeriesLiveInfo, SeriesStatus } from "@/lib/types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { LocalRepository } from "@/lib/library/local-repository";
 import { SupabaseRepository } from "@/lib/library/supabase-repository";
@@ -57,7 +57,14 @@ const now = () => new Date().toISOString();
 
 /** Fields worth re-syncing when TMDB metadata changes. */
 const seriesFingerprint = (s: Series) =>
-  JSON.stringify([s.posterPath, s.backdropPath, s.imdbId, s.totalEpisodes, s.seasons.map((x) => [x.season_number, x.episode_count]), s.episodeRunTime]);
+  JSON.stringify([s.posterPath, s.backdropPath, s.imdbId, s.totalEpisodes, s.seasons.map((x) => [x.season_number, x.episode_count, x.runtimes?.length ?? 0]), s.episodeRunTime]);
+
+/** Live season lists carry no runtimes; keep the stored ones for seasons that are still there. */
+const keepRuntimes = (live: SeasonInfo[], stored: SeasonInfo[]): SeasonInfo[] =>
+  live.map((s) => {
+    const runtimes = s.runtimes ?? stored.find((x) => x.season_number === s.season_number)?.runtimes;
+    return runtimes ? { ...s, runtimes } : s;
+  });
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [snapshot, setSnapshot] = useState<LibrarySnapshot>(emptySnapshot);
@@ -186,8 +193,10 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     (series) => {
       commit((prev) => {
         const cur = prev.entries.find((e) => e.tmdbId === series.tmdbId);
-        if (!cur || seriesFingerprint(cur.series) === seriesFingerprint(series)) return null;
-        const entry = { ...cur, series: { ...series, watchProviders: undefined, watchProvidersLink: undefined } };
+        if (!cur) return null;
+        const fresh = { ...series, seasons: keepRuntimes(series.seasons, cur.series.seasons) };
+        if (seriesFingerprint(cur.series) === seriesFingerprint(fresh)) return null;
+        const entry = { ...cur, series: { ...fresh, watchProviders: undefined, watchProvidersLink: undefined } };
         return { next: withEntry(prev, series.tmdbId, entry), change: { type: "upsertEntry", entry, seriesChanged: true } };
       });
     },
@@ -347,7 +356,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         nextEpisodeToAir: live.nextEpisodeToAir,
         lastEpisodeToAir: live.lastEpisodeToAir,
         ...(live.seasons?.length
-          ? { seasons: live.seasons, totalSeasons: live.totalSeasons ?? cur.series.totalSeasons, totalEpisodes: live.totalEpisodes ?? cur.series.totalEpisodes }
+          ? { seasons: keepRuntimes(live.seasons, cur.series.seasons), totalSeasons: live.totalSeasons ?? cur.series.totalSeasons, totalEpisodes: live.totalEpisodes ?? cur.series.totalEpisodes }
           : {}),
       };
       // Follow TMDB's season list so new episodes show up in progress and the tracker.

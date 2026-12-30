@@ -238,7 +238,7 @@ export const catalog = {
   async details(tmdbId: number, region?: string): Promise<Sourced<Series> | null> {
     if (tmdb.isTmdbConfigured()) {
       try {
-        return { source: "tmdb", data: await tmdb.tmdbDetails(tmdbId, region) };
+        return { source: "tmdb", data: await tmdb.tmdbDetails(tmdbId, region, { runtimes: true }) };
       } catch (e) {
         if (e instanceof tmdb.TmdbError && e.status === 404) return null;
         throw e;
