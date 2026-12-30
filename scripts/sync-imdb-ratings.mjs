@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Imports IMDb ratings for every series in the catalogue from IMDb's official
- * non-commercial datasets (https://developer.imdb.com/non-commercial-datasets/).
+ * Imports IMDb ratings for every series in the catalogue, and for every title
+ * with 1,000+ votes into imdb_ratings, from IMDb's official non-commercial
+ * datasets (https://developer.imdb.com/non-commercial-datasets/).
  * Personal / non-commercial use only — see IMDb's licence terms.
  *
  * Usage: npm run ratings:imdb-sync   (needs NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)
@@ -36,7 +37,9 @@ for (let from = 0; ; from += 1000) {
   if (data.length < 1000) break;
 }
 console.log(`Looking up ${wanted.size} series in IMDb datasets…`);
-if (wanted.size === 0) process.exit(0);
+
+// Same as MIN_DATASET_VOTES in src/lib/ratings/imdb-sync.ts.
+const MIN_DATASET_VOTES = 1000;
 
 const res = await fetch("https://datasets.imdbws.com/title.ratings.tsv.gz");
 if (!res.ok || !res.body) throw new Error(`Dataset download failed: ${res.status}`);
@@ -44,8 +47,11 @@ const lines = createInterface({ input: Readable.fromWeb(res.body).pipe(createGun
 
 const now = new Date().toISOString();
 const rows = [];
+const dataset = [];
 for await (const line of lines) {
   const [tconst, avg, votes] = line.split("\t");
+  if (!tconst.startsWith("tt")) continue; // header
+  if (Number(votes) >= MIN_DATASET_VOTES) dataset.push({ imdb_id: tconst, rating: Number(avg), votes: Number(votes), updated_at: now });
   const seriesId = wanted.get(tconst);
   if (!seriesId) continue;
   rows.push({
@@ -67,3 +73,9 @@ for (let i = 0; i < rows.length; i += 500) {
   if (error) throw error;
 }
 console.log(`Updated ${rows.length} IMDb ratings.`);
+
+for (let i = 0; i < dataset.length; i += 5000) {
+  const { error } = await db.from("imdb_ratings").upsert(dataset.slice(i, i + 5000), { onConflict: "imdb_id" });
+  if (error) throw error;
+}
+console.log(`Stored ${dataset.length} titles with ${MIN_DATASET_VOTES}+ votes in imdb_ratings.`);

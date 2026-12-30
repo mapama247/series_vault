@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { PreferencesProvider } from "@/components/providers/preferences-provider";
 import { LibraryProvider } from "@/components/providers/library-provider";
 import { AiringSync } from "@/components/providers/airing-sync";
+import { RecommendationsWarmup } from "@/hooks/use-recommendations";
 import { RuntimeBackfill } from "@/components/providers/runtime-backfill";
 import { ServiceWorkerRegister } from "@/components/providers/sw-register";
 import { QuickAddProvider } from "@/components/layout/quick-add";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PreferencesProvider>
           <LibraryProvider>
             <AiringSync />
+            <RecommendationsWarmup />
             <RuntimeBackfill />
             <QuickAddProvider>
               <AppShell>{children}</AppShell>

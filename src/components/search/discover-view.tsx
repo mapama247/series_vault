@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import { useApi, useDebounced } from "@/hooks/use-api";
+import { useRecommendations } from "@/hooks/use-recommendations";
+import { useLibrary } from "@/components/providers/library-provider";
 import { DiscoverCard, POSTER_GRID, PosterGridSkeleton } from "@/components/series/series-card";
 import { SectionHeader } from "@/components/series/shelf";
 import { DemoNotice } from "@/components/home/home-dashboard";
@@ -45,7 +47,9 @@ export function DiscoverView() {
 
   const searchUrl = dq ? `/api/tmdb/search?q=${encodeURIComponent(dq)}&page=${page}` : null;
   const search = useApi<SearchResponse>(searchUrl);
-  const trending = useApi<{ source: string; data: SeriesSummary[] }>(!dq ? "/api/tmdb/discover?list=trending" : null);
+  const recs = useRecommendations();
+  const { entries } = useLibrary();
+  const titleById = useMemo(() => new Map(entries.map((e) => [e.tmdbId, e.series.title])), [entries]);
 
   useEffect(() => {
     const data = search.data;
@@ -126,15 +130,29 @@ export function DiscoverView() {
       ) : (
         <div className="space-y-14">
           <section>
-            <SectionHeader eyebrow="This week" title="Trending" />
-            {trending.error ? <ErrorBox message={trending.error} onRetry={trending.retry} /> : !trending.data ? <PosterGridSkeleton count={20} /> : (
+            <SectionHeader
+              eyebrow={recs.data && !recs.data.seeded ? "Popular this week · IMDb 8+" : "Based on your best-rated finished series · IMDb 8+"}
+              title={recs.data && !recs.data.seeded ? "Trending" : "Recommended for you"}
+            />
+            {recs.error ? (
+              <ErrorBox message={recs.error} onRetry={recs.retry} />
+            ) : !recs.data ? (
+              <PosterGridSkeleton count={20} />
+            ) : recs.data.data.length === 0 ? (
+              <p className="py-16 text-center text-muted-foreground">No suggestions with an IMDb rating of 8.0 or higher right now. Search for a title above.</p>
+            ) : (
               <div className={POSTER_GRID}>
-                {trending.data.data.slice(0, 20).map((r, i) => (
-                  <DiscoverCard key={r.tmdbId} item={r} priority={i < 6} />
+                {recs.data.data.slice(0, 20).map((r, i) => (
+                  <DiscoverCard
+                    key={r.tmdbId}
+                    item={r}
+                    priority={i < 6}
+                    because={r.recommendedBy?.map((id) => titleById.get(id)).filter((t): t is string => !!t)}
+                  />
                 ))}
               </div>
             )}
-            {trending.data?.source === "demo" && <DemoNotice className="mt-8" />}
+            {recs.data?.source === "demo" && <DemoNotice className="mt-8" />}
           </section>
         </div>
       )}

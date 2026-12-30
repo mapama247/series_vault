@@ -74,13 +74,14 @@ export async function tmdbTopRated() {
 }
 
 export async function tmdbRecommendations(tmdbId: number) {
-  const data = await tmdbFetch<TmdbPaged<TmdbTvListItem>>(`/tv/${tmdbId}/recommendations`, {}, 3600 * 24);
+  // These lists drift slowly; a week is plenty (served stale while refreshing).
+  const data = await tmdbFetch<TmdbPaged<TmdbTvListItem>>(`/tv/${tmdbId}/recommendations`, {}, 3600 * 24 * 7);
   return mapList(data.results);
 }
 
-/** IMDb id for a series (changes almost never: cached for a week). */
+/** IMDb id for a series (changes almost never: cached for 30 days). */
 export async function tmdbImdbId(tmdbId: number): Promise<string | null> {
-  const d = await tmdbFetch<{ imdb_id?: string | null }>(`/tv/${tmdbId}/external_ids`, {}, 3600 * 24 * 7);
+  const d = await tmdbFetch<{ imdb_id?: string | null }>(`/tv/${tmdbId}/external_ids`, {}, 3600 * 24 * 30);
   return d.imdb_id || null;
 }
 

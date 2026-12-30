@@ -6,8 +6,6 @@ const LABELS: Record<string, string> = {
   user_rating: "User rating",
 };
 
-const MAX_AGE_MS = 8 * 24 * 3600 * 1000;
-
 interface RatingRow {
   provider: RatingProviderId;
   score: number;
@@ -29,15 +27,14 @@ const BATCH = 150;
 
 /**
  * Same as getStoredProviderRatings for many series at once: one query per
- * BATCH series instead of one per series. Series with no fresh stored
- * rating are absent from the map.
+ * BATCH series instead of one per series. Series with no stored rating are
+ * absent from the map.
  */
 export async function getStoredProviderRatingsMany(tmdbIds: number[], provider: RatingProviderId): Promise<Map<number, RatingValue[]>> {
   const out = new Map<number, RatingValue[]>();
   const admin = getSupabaseAdminClient();
   const ids = [...new Set(tmdbIds)];
   if (!admin || ids.length === 0) return out;
-  const since = new Date(Date.now() - MAX_AGE_MS).toISOString();
   const chunks = Array.from({ length: Math.ceil(ids.length / BATCH) }, (_, i) => ids.slice(i * BATCH, (i + 1) * BATCH));
   await Promise.all(
     chunks.map(async (chunk) => {
@@ -46,9 +43,9 @@ export async function getStoredProviderRatingsMany(tmdbIds: number[], provider: 
         .select("provider, score, score_type, scale, vote_count, source, source_url, last_updated, series!inner(tmdb_id)")
         .in("series.tmdb_id", chunk)
         .eq("provider", provider)
-        .is("entered_by", null)
-        // Stale rows fall through to live providers; the dataset sync refreshes daily.
-        .gte("last_updated", since);
+        // Old rows are still used: a rating from a few weeks ago beats none if
+        // the daily dataset sync stops running.
+        .is("entered_by", null);
       if (error || !data) return;
       for (const r of data as unknown as (RatingRow & { series: { tmdb_id: number } })[]) {
         const list = out.get(r.series.tmdb_id) ?? [];
@@ -65,6 +62,39 @@ export async function getStoredProviderRatingsMany(tmdbIds: number[], provider: 
           manual: false,
         });
         out.set(r.series.tmdb_id, list);
+      }
+    }),
+  );
+  return out;
+}
+
+/**
+ * IMDb ratings from the `imdb_ratings` dataset table (titles with 1,000+
+ * votes), by IMDb id, BATCH ids per query. Ids not in the table are absent.
+ */
+export async function getDatasetRatings(imdbIds: string[]): Promise<Map<string, RatingValue>> {
+  const out = new Map<string, RatingValue>();
+  const admin = getSupabaseAdminClient();
+  const ids = [...new Set(imdbIds)];
+  if (!admin || ids.length === 0) return out;
+  const chunks = Array.from({ length: Math.ceil(ids.length / BATCH) }, (_, i) => ids.slice(i * BATCH, (i + 1) * BATCH));
+  await Promise.all(
+    chunks.map(async (chunk) => {
+      const { data, error } = await admin.from("imdb_ratings").select("imdb_id, rating, votes, updated_at").in("imdb_id", chunk);
+      if (error) throw new Error(`imdb_ratings: ${error.message}`);
+      for (const r of data as { imdb_id: string; rating: number; votes: number; updated_at: string }[]) {
+        out.set(r.imdb_id, {
+          provider: "imdb",
+          scoreType: "user_rating",
+          label: LABELS.user_rating,
+          score: Number(r.rating),
+          scale: 10,
+          voteCount: r.votes,
+          source: "IMDb non-commercial datasets",
+          sourceUrl: `https://www.imdb.com/title/${r.imdb_id}/`,
+          lastUpdated: r.updated_at,
+          manual: false,
+        });
       }
     }),
   );

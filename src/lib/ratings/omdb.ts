@@ -23,8 +23,8 @@ export async function omdbByImdbId(imdbId: string): Promise<OmdbTitle | null> {
   const url = new URL("https://www.omdbapi.com/");
   url.searchParams.set("i", imdbId);
   url.searchParams.set("apikey", key);
-  // Ratings change slowly: cache for 24h.
-  const res = await fetch(url, { next: { revalidate: 86_400 } });
+  // Ratings move by tenths over weeks: cache for 7 days.
+  const res = await fetch(url, { next: { revalidate: 86_400 * 7 } });
   if (!res.ok) throw new Error(`OMDb ${res.status}`);
   const data = (await res.json()) as OmdbTitle;
   return data.Response === "True" ? data : null;

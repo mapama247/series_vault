@@ -42,6 +42,8 @@ Run the migrations in order:
 2. [20261229000000_drop_personal_rating_add_library_view.sql](supabase/migrations/20261229000000_drop_personal_rating_add_library_view.sql): drops the retired personal rating and review columns, and adds the `library_overview` view.
 3. [20261230000000_add_caught_up_status.sql](supabase/migrations/20261230000000_add_caught_up_status.sql): adds the `caught_up` status.
 4. [20261231000000_drop_notes_priority_dates.sql](supabase/migrations/20261231000000_drop_notes_priority_dates.sql): drops the retired notes, priority, started and completed date columns, and rebuilds `library_overview` without them.
+5. [20261231100000_add_calendar_token.sql](supabase/migrations/20261231100000_add_calendar_token.sql): adds the private calendar feed code to `profiles`.
+6. [20261231200000_add_imdb_ratings.sql](supabase/migrations/20261231200000_add_imdb_ratings.sql): adds `imdb_ratings`, IMDb's rating for every title with 1,000+ votes, used to rate recommendations.
 
 ```bash
 # hosted project
@@ -78,7 +80,7 @@ Ratings are never invented. Every rating is matched by **IMDb ID**, never by tit
 
 | Provider | Access route implemented | Notes |
 |---|---|---|
-| IMDb | 1) IMDb's official **non-commercial datasets**, loaded daily by the Vercel cron `/api/cron/imdb-ratings` (or by hand with `npm run ratings:imdb-sync`). 2) **OMDb API** (licensed key). | The datasets are for personal, non-commercial use only. Stored rows count as fresh for 8 days. |
+| IMDb | 1) IMDb's official **non-commercial datasets**, loaded daily by the Vercel cron `/api/cron/imdb-ratings` (or by hand with `npm run ratings:imdb-sync`): your library's series, plus every title with 1,000+ votes in `imdb_ratings` for recommendations. 2) **OMDb API** (licensed key), only for library series the datasets don't cover; recommendations never use it. | The datasets are for personal, non-commercial use only. Stored rows are used however old they are. |
 
 Rotten Tomatoes and FilmAffinity are not included: neither has a public API, OMDb rarely carries Rotten Tomatoes scores for TV, and scraping either site is not permitted.
 
