@@ -65,7 +65,7 @@ export function DiscoverView() {
     <div className="mx-auto max-w-[1440px] px-5 pt-6 sm:px-8 lg:pt-4">
       <header className="mb-8">
         <h1 className="font-display text-5xl leading-none tracking-tight">Discover</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Search the TMDB catalogue and add series to your vault.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Add new series to your vault.</p>
         <form
           role="search"
           className="relative mt-6 max-w-2xl"
@@ -78,7 +78,6 @@ export function DiscoverView() {
           <input
             ref={inputRef}
             data-search-input
-            autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search by title…"

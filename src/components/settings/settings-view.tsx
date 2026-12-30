@@ -89,7 +89,6 @@ export function SettingsView() {
       <header className="mb-8 flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-5xl leading-none tracking-tight">Settings</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Make SeriesVault yours.</p>
         </div>
         <Button variant="ghost" size="icon" onClick={close} aria-label="Close settings" title="Close settings" className="-mr-2 shrink-0">
           <X className="!h-5 !w-5" />
@@ -165,9 +164,6 @@ export function SettingsView() {
                 </Select>
               </div>
               <input ref={fileRef} type="file" accept=".csv,.json,text/csv,application/json" className="hidden" onChange={(e) => e.target.files?.[0] && onImport(e.target.files[0])} />
-              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                CSV needs a <code>tmdb_id</code> column; optional: status, current_season, current_episode, priority, notes, dates. JSON backups restore everything, including watch history and manual ratings.
-              </p>
             </div>
             {mode === "local" && (
               <Button

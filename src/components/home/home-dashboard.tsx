@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
-import { Bookmark, CheckCircle2, Hourglass, Library, PlayCircle } from "lucide-react";
+import { Ban, Bookmark, CheckCircle2, Hourglass, Library, PlayCircle } from "lucide-react";
 import { useLibrary } from "@/components/providers/library-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ContinueCard } from "@/components/series/continue-card";
@@ -44,6 +44,7 @@ export function HomeDashboard() {
     caughtUp: entries.filter((e) => e.status === "caught_up").length,
     planned: entries.filter((e) => e.status === "planned").length,
     completed: entries.filter((e) => e.status === "completed").length,
+    dropped: entries.filter((e) => e.status === "dropped").length,
   };
 
   // Seed candidates: completed and caught-up series, most recently active
@@ -71,12 +72,13 @@ export function HomeDashboard() {
       {error && <p className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
 
       <section aria-label="Library overview" className="mt-8">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-          <StatTile href="/library" icon={Library} label="In library" value={counts.total} loading={!ready} className="col-span-2 md:col-span-1" />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
+          <StatTile href="/library" icon={Library} label="In library" value={counts.total} loading={!ready} />
           <StatTile href="/watching" icon={PlayCircle} label="Watching" value={counts.watching} loading={!ready} />
           <StatTile href="/caught-up" icon={Hourglass} label="Caught up" value={counts.caughtUp} loading={!ready} />
           <StatTile href="/pending" icon={Bookmark} label="Pending" value={counts.planned} loading={!ready} />
           <StatTile href="/completed" icon={CheckCircle2} label="Completed" value={counts.completed} loading={!ready} />
+          <StatTile href="/library?status=dropped" icon={Ban} label="Dropped" value={counts.dropped} loading={!ready} />
         </div>
       </section>
 

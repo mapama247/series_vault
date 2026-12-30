@@ -56,10 +56,9 @@ function QuickAddBody({ onNavigate }: { onNavigate: () => void }) {
       </DialogHeader>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Title, e.g. The Wire" className="h-12 pl-10 text-base" aria-label="Search series" />
+        <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by title…" className="h-12 pl-10 text-base" aria-label="Search series" />
       </div>
       <div className="min-h-[120px] space-y-1" aria-live="polite">
-        {!dq && <p className="py-8 text-center text-sm text-muted-foreground">Start typing to search the catalogue.</p>}
         {dq && loading && results.length === 0 &&
           Array.from({ length: 3 }, (_, i) => (
             <div key={i} className="flex items-center gap-3 p-2">

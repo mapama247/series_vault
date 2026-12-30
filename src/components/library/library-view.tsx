@@ -162,7 +162,7 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
         <h1 className="font-display text-5xl leading-none tracking-tight">{fixedStatus || status === "all" ? title : STATUS_LABELS[status]}</h1>
       </header>
 
-      <nav aria-label="Library filters" className="scrollbar-none -mx-5 mb-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <nav aria-label="Library filters" className="mb-5 flex flex-wrap gap-2">
         {TABS.map((t) => {
           const active = t.status === status;
           const count = t.status === "all" ? entries.length : entries.filter((e) => e.status === t.status).length;

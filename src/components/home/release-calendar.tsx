@@ -109,6 +109,27 @@ export function ReleaseCalendar() {
 
   const shown = useMonthsShown();
   const [offset, setOffset] = useState(0);
+  const canPrev = offset > 0;
+  const canNext = offset + shown < MAX_AHEAD;
+  const prev = () => setOffset((o) => Math.max(0, o - shown));
+  const next = () => setOffset((o) => (o + shown < MAX_AHEAD ? o + shown : o));
+  // A horizontal swipe on the calendar pages months, like the arrow buttons.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) next();
+    else prev();
+  };
   const today = new Date();
   const months = Array.from({ length: shown }, (_, i) => {
     const d = new Date(today.getFullYear(), today.getMonth() + offset + i, 1);
@@ -127,16 +148,16 @@ export function ReleaseCalendar() {
         action={
           <div className="flex items-center gap-1">
             <span className="mr-1 hidden text-sm tabular-nums text-muted-foreground sm:inline">{rangeLabel}</span>
-            <Button variant="ghost" size="icon-sm" aria-label="Earlier months" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - shown))}>
+            <Button variant="ghost" size="icon-sm" aria-label="Earlier months" disabled={!canPrev} onClick={prev}>
               <ChevronLeft />
             </Button>
-            <Button variant="ghost" size="icon-sm" aria-label="Later months" disabled={offset + shown >= MAX_AHEAD} onClick={() => setOffset((o) => o + shown)}>
+            <Button variant="ghost" size="icon-sm" aria-label="Later months" disabled={!canNext} onClick={next}>
               <ChevronRight />
             </Button>
           </div>
         }
       />
-      <div className="rounded-2xl border border-ink/[0.06] bg-card p-4 sm:p-6">
+      <div className="touch-pan-y rounded-2xl border border-ink/[0.06] bg-card p-4 sm:p-6" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {releases === null ? (
           <div className="grid gap-8 md:grid-cols-3">
             {months.map((x) => (

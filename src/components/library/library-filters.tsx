@@ -156,10 +156,10 @@ export function LibraryFilters({
   const shownPlatforms = platforms.filter((x) => x.p && filters.platforms.includes(x.id));
 
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-2">
+    <div className="mb-6 flex flex-wrap items-center gap-1.5 sm:gap-2">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className={cn("rounded-full", filters.airing.length > 0 && "border-primary/40 bg-primary/10")}>
+          <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.airing.length > 0 && "border-primary/40 bg-primary/10")}>
             Status
             {filters.airing.length > 0 && <span className="tabular-nums">· {filters.airing.length}</span>}
             <ChevronDown className="h-3.5 w-3.5 opacity-60" />
@@ -179,7 +179,7 @@ export function LibraryFilters({
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className={cn("rounded-full", filters.platforms.length > 0 && "border-primary/40 bg-primary/10")}>
+          <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.platforms.length > 0 && "border-primary/40 bg-primary/10")}>
             {shownPlatforms.length > 0 ? (
               <span className="flex items-center -space-x-1">
                 {shownPlatforms.slice(0, 4).map(({ id, p }) => (
@@ -227,7 +227,7 @@ export function LibraryFilters({
       {showCollections && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm" className={cn("rounded-full", filters.collections.length > 0 && "border-primary/40 bg-primary/10")}>
+            <Button variant="outline" size="sm" className={cn("rounded-full px-3 sm:px-3.5", filters.collections.length > 0 && "border-primary/40 bg-primary/10")}>
               Collection
               {filters.collections.length > 0 && <span className="tabular-nums">· {filters.collections.length}</span>}
               <ChevronDown className="h-3.5 w-3.5 opacity-60" />
