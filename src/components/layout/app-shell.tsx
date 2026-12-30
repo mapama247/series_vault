@@ -24,7 +24,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (BARE_ROUTES.some((r) => pathname.startsWith(r))) return <>{children}</>;
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    // Pinned to the screen edges rather than h-dvh: an installed iPhone app with
+    // a translucent status bar measures 100dvh without the status bar, which
+    // left a black strip below the bottom nav.
+    <div className="fixed inset-0 flex flex-col overflow-hidden">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
         Skip to content
       </a>
