@@ -70,11 +70,7 @@ const entryToRow = (e: LibraryEntry, userId: string, seriesId: string) => ({
   status: e.status,
   current_season: e.currentSeason,
   current_episode: e.currentEpisode,
-  notes: e.notes || null,
-  priority: e.priority,
   date_added: e.dateAdded,
-  date_started: e.dateStarted,
-  date_completed: e.dateCompleted,
   last_watched_at: e.lastWatchedAt,
 });
 
@@ -102,11 +98,7 @@ export class SupabaseRepository implements LibraryRepository {
       status: LibraryEntry["status"];
       current_season: number;
       current_episode: number;
-      notes: string | null;
-      priority: LibraryEntry["priority"];
       date_added: string;
-      date_started: string | null;
-      date_completed: string | null;
       last_watched_at: string | null;
       series: SeriesRow;
     };
@@ -119,11 +111,7 @@ export class SupabaseRepository implements LibraryRepository {
         status: r.status,
         currentSeason: r.current_season,
         currentEpisode: r.current_episode,
-        notes: r.notes ?? "",
-        priority: r.priority,
         dateAdded: r.date_added,
-        dateStarted: r.date_started,
-        dateCompleted: r.date_completed,
         lastWatchedAt: r.last_watched_at,
       });
     }
@@ -199,6 +187,22 @@ export class SupabaseRepository implements LibraryRepository {
           this.db.from("watched_episodes").delete().eq("series_id", seriesId),
         ]);
         if (a.error || b.error) throw a.error ?? b.error;
+        return;
+      }
+
+      case "restoreEntry": {
+        const seriesId = await this.saveEntry(change.entry);
+        const eps = Object.entries(change.watched).map(([k, at]) => {
+          const [s, e] = k.split("-").map(Number);
+          return { user_id: this.userId, series_id: seriesId, season_number: s, episode_number: e, watched_at: at };
+        });
+        for (let i = 0; i < eps.length; i += 500) {
+          const { error } = await this.db
+            .from("watched_episodes")
+            .upsert(eps.slice(i, i + 500), { onConflict: "user_id,series_id,season_number,episode_number", ignoreDuplicates: true });
+          if (error) throw error;
+        }
+        for (const rating of change.manualRatings) await this.commit({ type: "upsertManualRating", rating });
         return;
       }
 

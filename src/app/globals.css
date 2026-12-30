@@ -91,6 +91,13 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Android's overscroll "stretch" drags the top bar and bottom nav when you
+     scroll past either end of the page, so the bounce is turned off. */
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
   }

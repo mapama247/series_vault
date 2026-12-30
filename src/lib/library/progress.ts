@@ -140,11 +140,7 @@ export function planAiringSync(
  * - Marks the series completed once every available episode is watched.
  * - Moves planned series to watching on the first watched episode.
  */
-export function deriveProgress(
-  entry: LibraryEntry,
-  watched: Record<string, string>,
-  now: string = new Date().toISOString(),
-): Partial<LibraryEntry> {
+export function deriveProgress(entry: LibraryEntry, watched: Record<string, string>): Partial<LibraryEntry> {
   const next = nextUnwatched(entry.series, watched);
   const count = watchedCount(entry.series, watched);
   const total = totalEpisodes(entry.series);
@@ -165,13 +161,9 @@ export function deriveProgress(
     const target = isSeriesOver(entry.series) ? "completed" : "caught_up";
     if (entry.status !== "completed" && entry.status !== "caught_up") {
       patch.status = target;
-      patch.dateCompleted = target === "completed" ? entry.dateCompleted ?? now : null;
     }
   } else if (count > 0 && (entry.status === "planned" || entry.status === "completed")) {
     patch.status = "watching";
-    patch.dateCompleted = null;
   }
-
-  if (count > 0 && !entry.dateStarted) patch.dateStarted = now;
   return patch;
 }

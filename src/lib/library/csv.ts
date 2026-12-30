@@ -1,4 +1,4 @@
-import type { LibraryEntry, LibrarySnapshot, Priority, Series, SeriesStatus, WatchedMap } from "@/lib/types";
+import type { LibraryEntry, LibrarySnapshot, Series, SeriesStatus, WatchedMap } from "@/lib/types";
 import { SERIES_STATUSES } from "@/lib/types";
 import { allEpisodes, episodeKey, episodesBefore, watchedCount, deriveProgress } from "./progress";
 
@@ -11,12 +11,8 @@ export const CSV_COLUMNS = [
   "current_episode",
   "episodes_watched",
   "total_episodes",
-  "priority",
   "date_added",
-  "date_started",
-  "date_completed",
   "last_watched_at",
-  "notes",
 ] as const;
 
 const esc = (v: unknown) => {
@@ -39,12 +35,8 @@ export function toCsv(entries: LibraryEntry[], watched: WatchedMap): string {
         e.currentEpisode,
         watchedCount(e.series, watched[e.tmdbId]),
         e.series.totalEpisodes,
-        e.priority,
         e.dateAdded,
-        e.dateStarted,
-        e.dateCompleted,
         e.lastWatchedAt,
-        e.notes,
       ]
         .map(esc)
         .join(","),
@@ -98,7 +90,6 @@ const iso = (v: string | undefined) => {
 /** Build a library entry + watched set from a CSV row and fresh catalogue metadata. */
 export function entryFromCsvRow(row: Record<string, string>, series: Series): { entry: LibraryEntry; watched: Record<string, string> } {
   const status = (SERIES_STATUSES as readonly string[]).includes(row.status) ? (row.status as SeriesStatus) : "planned";
-  const prio = Number(row.priority);
   const added = iso(row.date_added) ?? new Date().toISOString();
   const watchedAt = iso(row.last_watched_at) ?? iso(row.date_completed) ?? added;
 
@@ -108,11 +99,7 @@ export function entryFromCsvRow(row: Record<string, string>, series: Series): { 
     status,
     currentSeason: Number(row.current_season) || 1,
     currentEpisode: Number(row.current_episode) || 1,
-    notes: row.notes ?? "",
-    priority: ([0, 1, 2, 3].includes(prio) ? prio : 0) as Priority,
     dateAdded: added,
-    dateStarted: iso(row.date_started),
-    dateCompleted: iso(row.date_completed),
     lastWatchedAt: iso(row.last_watched_at),
   };
 
@@ -122,7 +109,7 @@ export function entryFromCsvRow(row: Record<string, string>, series: Series): { 
   const limit = row.episodes_watched ? Math.min(Number(row.episodes_watched) || 0, eps.length) : eps.length;
   eps.slice(0, limit).forEach((e) => (watched[episodeKey(e.season, e.episode)] = watchedAt));
 
-  const derived = deriveProgress(base, watched, watchedAt);
+  const derived = deriveProgress(base, watched);
   // Keep the user's chosen status (e.g. dropped) unless progress makes it completed.
   const entry = { ...base, ...derived, status: derived.status === "completed" ? "completed" : status } as LibraryEntry;
   return { entry, watched };

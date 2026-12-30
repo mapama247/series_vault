@@ -10,7 +10,6 @@ export const STATUS_LABELS: Record<SeriesStatus, string> = {
 };
 
 export const PRIORITY_LABELS = ["None", "Low", "Medium", "High"] as const;
-export type Priority = 0 | 1 | 2 | 3;
 
 export interface SeasonInfo {
   season_number: number;
@@ -111,11 +110,7 @@ export interface LibraryEntry {
   /** Next episode to watch. */
   currentSeason: number;
   currentEpisode: number;
-  notes: string;
-  priority: Priority;
   dateAdded: string;
-  dateStarted: string | null;
-  dateCompleted: string | null;
   lastWatchedAt: string | null;
 }
 

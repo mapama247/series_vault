@@ -5,6 +5,8 @@ import type { EpisodeRef } from "./progress";
 export type LibraryChange =
   | { type: "upsertEntry"; entry: LibraryEntry; seriesChanged?: boolean }
   | { type: "removeEntry"; tmdbId: number }
+  /** Undo of removeEntry: the entry, its watched episodes and manual ratings come back. */
+  | { type: "restoreEntry"; entry: LibraryEntry; watched: Record<string, string>; manualRatings: ManualRating[] }
   | {
       type: "setWatched";
       entry: LibraryEntry;

@@ -159,11 +159,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
           status,
           currentSeason: 1,
           currentEpisode: 1,
-          notes: "",
-          priority: 0,
           dateAdded: t,
-          dateStarted: status === "watching" ? t : null,
-          dateCompleted: null,
           lastWatchedAt: null,
         };
         return { next: { ...prev, entries: [entry, ...prev.entries] }, change: { type: "upsertEntry", entry, seriesChanged: true } };
@@ -200,7 +196,12 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
 
   const removeEntry = useCallback<LibraryContextValue["removeEntry"]>(
     (tmdbId) => {
-      const cur = snapRef.current.entries.find((e) => e.tmdbId === tmdbId);
+      const before = snapRef.current;
+      const index = before.entries.findIndex((e) => e.tmdbId === tmdbId);
+      const cur = before.entries[index];
+      if (!cur) return;
+      const keptWatched = before.watched[tmdbId] ?? {};
+      const keptRatings = before.manualRatings.filter((r) => r.tmdbId === tmdbId);
       commit((prev) => {
         const watched = { ...prev.watched };
         delete watched[tmdbId];
@@ -214,7 +215,22 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
           change: { type: "removeEntry", tmdbId },
         };
       });
-      if (cur) toast(`Removed ${cur.series.title}`);
+      const undo = () =>
+        commit((prev) => {
+          if (prev.entries.some((e) => e.tmdbId === tmdbId)) return null; // already back in the library
+          const entries = [...prev.entries];
+          entries.splice(Math.min(index, entries.length), 0, cur);
+          return {
+            next: {
+              ...prev,
+              entries,
+              watched: { ...prev.watched, [tmdbId]: keptWatched },
+              manualRatings: [...prev.manualRatings, ...keptRatings],
+            },
+            change: { type: "restoreEntry", entry: cur, watched: keptWatched, manualRatings: keptRatings },
+          };
+        }).then((ok) => ok && toast.success(`Restored ${cur.series.title}`));
+      toast(`Removed ${cur.series.title}`, { action: { label: "Undo", onClick: undo }, duration: 8000 });
     },
     [commit],
   );
@@ -235,7 +251,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         const added = add.map((a) => ({ ...a, watchedAt: t }));
         added.forEach((a) => (w[episodeKey(a.season, a.episode)] = t));
         remove.forEach((r) => delete w[episodeKey(r.season, r.episode)]);
-        const entry: LibraryEntry = { ...cur, ...deriveProgress(cur, w, t), lastWatchedAt: add.length ? t : cur.lastWatchedAt };
+        const entry: LibraryEntry = { ...cur, ...deriveProgress(cur, w), lastWatchedAt: add.length ? t : cur.lastWatchedAt };
         resultEntry = entry;
         return {
           next: { ...withEntry(prev, tmdbId, entry), watched: { ...prev.watched, [tmdbId]: w } },
@@ -259,12 +275,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     (tmdbId, status) => {
       const cur = snapRef.current.entries.find((e) => e.tmdbId === tmdbId);
       if (!cur || cur.status === status) return;
-      const t = now();
-      updateEntry(tmdbId, {
-        status,
-        dateStarted: status === "watching" ? cur.dateStarted ?? t : cur.dateStarted,
-        dateCompleted: status === "completed" ? cur.dateCompleted ?? t : status === "dropped" ? cur.dateCompleted : null,
-      });
+      updateEntry(tmdbId, { status });
       // Completed and Caught up mean every episode was watched; episodes that
       // have not aired yet are unmarked again by syncAiring.
       if (status === "completed" || status === "caught_up") markAllWatched(tmdbId);
@@ -358,7 +369,6 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
       const watchedNow = snapRef.current.watched[cur.tmdbId] ?? {};
       const plan = planAiringSync(entryNow, series, live.lastEpisodeToAir, watchedNow);
       if (!plan) return { ok: true, moved: null };
-      const t = now();
       const ok = await commit((prev) => {
         const e = prev.entries.find((x) => x.tmdbId === cur.tmdbId);
         if (!e) return null;
@@ -367,10 +377,8 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
         const status = plan.status ?? e.status;
         const entry: LibraryEntry = {
           ...e,
-          ...deriveProgress(e, w, t),
+          ...deriveProgress(e, w),
           status,
-          dateStarted: e.dateStarted ?? (status === "watching" ? t : null),
-          dateCompleted: status === "completed" ? e.dateCompleted ?? t : null,
         };
         const next = { ...withEntry(prev, cur.tmdbId, entry), watched: { ...prev.watched, [cur.tmdbId]: w } };
         return plan.remove.length > 0

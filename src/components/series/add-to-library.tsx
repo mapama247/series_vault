@@ -11,6 +11,7 @@ import { fetchJson } from "@/hooks/use-api";
 import { SERIES_STATUSES, STATUS_LABELS, type Series, type SeriesStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { STATUS_DOT } from "./status-badge";
+import { ConfirmRemoveDialog } from "./confirm-remove-dialog";
 
 /** Resolve full metadata (seasons, external IDs) before saving a search result. */
 export function useAddSeries() {
@@ -49,6 +50,7 @@ export function LibraryStatusControl({
   const { add, pending } = useAddSeries();
   const entry = getEntry(tmdbId);
   const busy = pending === tmdbId;
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
 
   if (!entry) {
     return (
@@ -78,29 +80,32 @@ export function LibraryStatusControl({
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button size={size} variant="secondary" className={className}>
-          <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[entry.status])} />
-          {STATUS_LABELS[entry.status]}
-          <ChevronDown className="opacity-60" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuLabel>Change status</DropdownMenuLabel>
-        {SERIES_STATUSES.map((s) => (
-          <DropdownMenuItem key={s} onSelect={() => setStatus(tmdbId, s)}>
-            <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[s])} />
-            {STATUS_LABELS[s]}
-            {entry.status === s && <Check className="ml-auto !text-primary" />}
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size={size} variant="secondary" className={className}>
+            <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[entry.status])} />
+            {STATUS_LABELS[entry.status]}
+            <ChevronDown className="opacity-60" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuLabel>Change status</DropdownMenuLabel>
+          {SERIES_STATUSES.map((s) => (
+            <DropdownMenuItem key={s} onSelect={() => setStatus(tmdbId, s)}>
+              <span className={cn("h-2 w-2 rounded-full", STATUS_DOT[s])} />
+              {STATUS_LABELS[s]}
+              {entry.status === s && <Check className="ml-auto !text-primary" />}
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirmingRemove(true)}>
+            Remove from library
           </DropdownMenuItem>
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => removeEntry(tmdbId)}>
-          Remove from library
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <ConfirmRemoveDialog title={entry.series.title} open={confirmingRemove} onOpenChange={setConfirmingRemove} onConfirm={() => removeEntry(tmdbId)} />
+    </>
   );
 }
 

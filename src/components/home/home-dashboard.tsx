@@ -53,7 +53,7 @@ export function HomeDashboard() {
     () =>
       entries
         .filter((e) => e.status === "caught_up" || e.status === "completed")
-        .sort((a, b) => (b.lastWatchedAt ?? b.dateCompleted ?? b.dateAdded).localeCompare(a.lastWatchedAt ?? a.dateCompleted ?? a.dateAdded))
+        .sort((a, b) => (b.lastWatchedAt ?? b.dateAdded).localeCompare(a.lastWatchedAt ?? a.dateAdded))
         .map((e) => e.tmdbId),
     [entries],
   );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bookmark, Check, CheckCircle2, Compass, Hourglass, LayoutGrid, List, MoreHorizontal, Pencil, PlayCircle, Search, Trash2 } from "lucide-react";
+import { Bookmark, Check, CheckCircle2, Compass, Hourglass, LayoutGrid, List, MoreHorizontal, PlayCircle, Search, Trash2 } from "lucide-react";
 import { useLibrary } from "@/components/providers/library-provider";
 import { usePreferences } from "@/components/providers/preferences-provider";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { LibraryCard, POSTER_GRID, PosterGridSkeleton } from "@/components/series/series-card";
 import { Poster } from "@/components/series/poster";
 import { StatusBadge, STATUS_DOT } from "@/components/series/status-badge";
-import { EditEntryDialog } from "@/components/series/edit-entry-dialog";
+import { ConfirmRemoveDialog } from "@/components/series/confirm-remove-dialog";
 import { nextUnwatched, progressPercent, totalEpisodes, watchedCount } from "@/lib/library/progress";
 import { SERIES_STATUSES, SORT_KEYS, SORT_LABELS, STATUS_LABELS, type LibraryEntry, type SeriesLiveInfo, type SeriesStatus, type SortKey } from "@/lib/types";
 import { cn, episodeCode, yearOf } from "@/lib/utils";
@@ -50,7 +50,7 @@ const EMPTY: Record<SeriesStatus | "all", { icon: typeof Compass; title: string;
   planned: {
     icon: Bookmark,
     title: "Nothing pending",
-    body: "Save series you want to watch later and give them a priority so the best ones float to the top.",
+    body: "Save series you want to watch later and they will wait for you here.",
   },
   watching: {
     icon: PlayCircle,
@@ -128,7 +128,6 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
         (!q ||
           e.series.title.toLowerCase().includes(q) ||
           (e.series.originalTitle ?? "").toLowerCase().includes(q) ||
-          e.notes.toLowerCase().includes(q) ||
           e.series.genres.some((g) => g.toLowerCase().includes(q))),
     );
   }, [entries, status, query]);
@@ -162,7 +161,7 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
         <h1 className="font-display text-5xl leading-none tracking-tight">{fixedStatus || status === "all" ? title : STATUS_LABELS[status]}</h1>
       </header>
 
-      <nav aria-label="Library filters" className="mb-5 flex flex-wrap gap-2">
+      <nav aria-label="Library filters" className="mb-5 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:gap-2">
         {TABS.map((t) => {
           const active = t.status === status;
           const count = t.status === "all" ? entries.length : entries.filter((e) => e.status === t.status).length;
@@ -172,7 +171,7 @@ export function LibraryView({ status: fixedStatus, title, queryStatus = null }: 
               href={t.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-1.5 text-sm transition-colors",
+                "inline-flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1.5 text-[13px] transition-colors sm:shrink-0 sm:justify-start sm:gap-2 sm:px-4 sm:text-sm",
                 active ? "border-primary/40 bg-primary/10 text-foreground" : "border-ink/[0.07] text-muted-foreground hover:border-ink/15 hover:text-foreground",
               )}
             >
@@ -273,7 +272,7 @@ function ImdbColumn({ info }: { info: SeriesLiveInfo | null | undefined }) {
 
 function LibraryRow({ entry, info }: { entry: LibraryEntry; info: SeriesLiveInfo | null | undefined }) {
   const { watchedFor, setStatus, markNextWatched, removeEntry } = useLibrary();
-  const [editing, setEditing] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
   const w = watchedFor(entry.tmdbId);
   const s = entry.series;
   const next = nextUnwatched(s, w);
@@ -303,8 +302,11 @@ function LibraryRow({ entry, info }: { entry: LibraryEntry; info: SeriesLiveInfo
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <StatusBadge status={entry.status} className="bg-ink/[0.06] text-foreground/75 backdrop-blur-none" />
-          <ImdbScore info={info} className="sm:hidden" />
-          <AiringEmoji info={info} />
+          {/* On mobile the rating and airing status get their own row under the list badge. */}
+          <div className="flex basis-full items-center gap-3 sm:basis-auto">
+            <ImdbScore info={info} className="sm:hidden" />
+            <AiringEmoji info={info} />
+          </div>
         </div>
         <ProviderLogos info={info} size={20} className="mt-2 sm:hidden" />
         {entry.status === "planned"
@@ -335,9 +337,6 @@ function LibraryRow({ entry, info }: { entry: LibraryEntry; info: SeriesLiveInfo
               <Check /> Mark {episodeCode(next.season, next.episode)} watched
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem onSelect={() => setEditing(true)}>
-            <Pencil /> Edit entry
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel>Move to</DropdownMenuLabel>
           {SERIES_STATUSES.filter((x) => x !== entry.status).map((x) => (
@@ -346,12 +345,12 @@ function LibraryRow({ entry, info }: { entry: LibraryEntry; info: SeriesLiveInfo
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => removeEntry(entry.tmdbId)}>
+          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirmingRemove(true)}>
             <Trash2 className="!text-destructive" /> Remove
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <EditEntryDialog entry={entry} open={editing} onOpenChange={setEditing} />
+      <ConfirmRemoveDialog title={s.title} open={confirmingRemove} onOpenChange={setConfirmingRemove} onConfirm={() => removeEntry(entry.tmdbId)} />
     </li>
   );
 }

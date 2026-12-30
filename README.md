@@ -40,6 +40,8 @@ Run the migrations in order:
 
 1. [20261228000000_initial_schema.sql](supabase/migrations/20261228000000_initial_schema.sql): the schema, RLS and grants.
 2. [20261229000000_drop_personal_rating_add_library_view.sql](supabase/migrations/20261229000000_drop_personal_rating_add_library_view.sql): drops the retired personal rating and review columns, and adds the `library_overview` view.
+3. [20261230000000_add_caught_up_status.sql](supabase/migrations/20261230000000_add_caught_up_status.sql): adds the `caught_up` status.
+4. [20261231000000_drop_notes_priority_dates.sql](supabase/migrations/20261231000000_drop_notes_priority_dates.sql): drops the retired notes, priority, started and completed date columns, and rebuilds `library_overview` without them.
 
 ```bash
 # hosted project
@@ -52,7 +54,7 @@ It creates the following:
 
 - **`profiles`**: created automatically for each new auth user (trigger).
 - **`series`**: a shared catalogue cache. `tmdb_id` is unique, and so is `imdb_id`, so the same series can't be stored twice. It also stores `seasons` (jsonb), which progress tracking needs.
-- **`user_series`**: one row per user and series (`unique(user_id, series_id)`). Holds status, the pointer to the next episode, notes, priority and dates. It references `series` by id, so titles live in `series`.
+- **`user_series`**: one row per user and series (`unique(user_id, series_id)`). Holds status, the pointer to the next episode, and when it was added and last watched. It references `series` by id, so titles live in `series`.
 - **`library_overview`** (view): `user_series` joined with the series title and the number of episodes watched, for reading your library in the Table Editor. It follows RLS (`security_invoker`).
 - **`watched_episodes`**: `unique(user_id, series_id, season_number, episode_number)`, so an episode can't be recorded twice.
 - **`ratings`**: each rating stores its provider, score type, scale, vote count, `source`, `source_url` and `last_updated`. `entered_by` is null for rows fetched from a provider and holds the user id for manual entries.
