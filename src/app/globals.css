@@ -98,6 +98,20 @@
     overscroll-behavior-y: none;
   }
 
+  /* Installed iPhone app: with a translucent status bar, iOS starts with a
+     viewport shorter than the screen by the status bar's height and draws
+     nothing below it. It grows to the full screen once the root element is that
+     tall, and 100vh (unlike 100% or 100dvh) is the full height there. The shell
+     is position: fixed, so without this the document has no height at all. */
+  @supports (-webkit-touch-callout: none) {
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      html,
+      body {
+        height: 100vh;
+      }
+    }
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
   }
