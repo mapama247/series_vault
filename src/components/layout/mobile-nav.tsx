@@ -10,7 +10,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Main"
-      className="pb-safe relative z-40 shrink-0 border-t border-ink/[0.06] bg-background lg:hidden"
+      className="pb-nav-safe relative z-40 shrink-0 border-t border-ink/[0.06] bg-background lg:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {MOBILE_NAV.map((item) => {
@@ -21,9 +21,9 @@ export function MobileNav() {
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium transition-colors", active ? "text-primary" : "text-muted-foreground")}
+                className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors", active ? "text-primary" : "text-muted-foreground")}
               >
-                <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.2 : 1.8} />
+                <Icon className="h-[26px] w-[26px]" strokeWidth={active ? 2.2 : 1.8} />
                 {item.short ?? item.label}
               </Link>
             </li>

@@ -140,8 +140,11 @@
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+  /* The iPhone's safe area (34px) is far taller than the home indicator it
+     protects (the lowest 13px or so). The bottom nav has its own padding, so it
+     only needs part of it to stay clear. */
+  .pb-nav-safe {
+    padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - 20px));
   }
   .text-balance {
     text-wrap: balance;
