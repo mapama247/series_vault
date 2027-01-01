@@ -161,7 +161,7 @@ export function ReleaseCalendar() {
         {releases === null ? (
           <div className="grid gap-8 md:grid-cols-3">
             {months.map((x) => (
-              <Skeleton key={monthKey(x.y, x.m)} className="h-52" />
+              <Skeleton key={monthKey(x.y, x.m)} className="h-[292px]" />
             ))}
           </div>
         ) : (
@@ -263,6 +263,10 @@ function Month({ y, m, today, byDay, colors }: { y: number; m: number; today: Da
             </div>
           );
         })}
+        {/* Always six weeks tall, so paging months never changes the card's height. */}
+        {Array.from({ length: 42 - lead - days }, (_, i) => (
+          <span key={`trail-${i}`} aria-hidden className="h-9" />
+        ))}
       </div>
     </div>
   );
