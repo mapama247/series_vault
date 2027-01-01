@@ -139,7 +139,7 @@ export function QuickAddIcon({ tmdbId, title }: { tmdbId: number; title: string 
           disabled={!ready || pending === tmdbId}
           onClick={stop}
           aria-label={`Add ${title} to a list`}
-          className={cn(base, "border-white/20 bg-black/55 text-white hover:scale-105 hover:bg-primary hover:text-primary-foreground data-[state=open]:bg-primary data-[state=open]:text-primary-foreground")}
+          className={cn(base, "border-white/20 bg-black/55 text-white [@media(hover:hover)]:hover:scale-105 [@media(hover:hover)]:hover:bg-primary [@media(hover:hover)]:hover:text-primary-foreground data-[state=open]:bg-primary data-[state=open]:text-primary-foreground")}
         >
           {pending === tmdbId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
         </button>

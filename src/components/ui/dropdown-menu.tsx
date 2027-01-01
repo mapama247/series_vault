@@ -47,7 +47,9 @@ const DropdownMenuTrigger = React.forwardRef<
       }}
       onClick={(e) => {
         onClick?.(e);
-        if (touch.current && !e.defaultPrevented) menu?.setOpen((o) => !o);
+        // Opens even if the click's default was prevented: a trigger inside a card
+        // link does that to stop the navigation, not the menu.
+        if (touch.current) menu?.setOpen((o) => !o);
         touch.current = false;
       }}
       {...props}
@@ -64,6 +66,7 @@ const DropdownMenuContent = React.forwardRef<
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
+      collisionPadding={8}
       className={cn(
         "z-50 min-w-[11rem] overflow-hidden rounded-xl border border-ink/[0.08] bg-popover p-1 text-popover-foreground shadow-2xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
         className,
