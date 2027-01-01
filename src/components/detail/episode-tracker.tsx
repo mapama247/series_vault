@@ -154,7 +154,7 @@ function SeasonEpisodes({
               aria-label={`${at ? "Unmark" : "Mark"} ${episodeCode(season, ep.episodeNumber)} as watched`}
               className={cn(
                 "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all after:absolute after:inset-0 after:content-['']",
-                at ? "border-primary bg-primary text-primary-foreground" : "border-ink/15 text-transparent group-hover:border-primary/60 group-hover:text-primary/60",
+                at ? "border-primary bg-primary text-primary-foreground" : "border-ink/15 text-transparent [@media(hover:hover)]:group-hover:border-primary/60",
               )}
             >
               <Check className="h-4 w-4" />
