@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, CheckCheck } from "lucide-react";
 import { useLibrary } from "@/components/providers/library-provider";
 import { Button } from "@/components/ui/button";
@@ -145,15 +145,16 @@ function SeasonEpisodes({
         const isNext = key === nextKey;
         const future = ep.airDate ? new Date(ep.airDate) > new Date() : false;
         return (
-          <li key={key} className={cn("flex items-start gap-4 p-4 transition-colors", isNext && "bg-primary/[0.04]")}>
+          <li key={key} className={cn("group relative flex items-start gap-4 p-4 transition-colors", isNext && "bg-primary/[0.04]")}>
+            {/* The button's ::after covers the whole row, so pressing anywhere in the box toggles it. */}
             <button
               type="button"
               onClick={() => onToggle(ep.episodeNumber)}
               aria-pressed={!!at}
               aria-label={`${at ? "Unmark" : "Mark"} ${episodeCode(season, ep.episodeNumber)} as watched`}
               className={cn(
-                "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all",
-                at ? "border-primary bg-primary text-primary-foreground" : "border-ink/15 text-transparent hover:border-primary/60 hover:text-primary/60",
+                "mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all after:absolute after:inset-0 after:content-['']",
+                at ? "border-primary bg-primary text-primary-foreground" : "border-ink/15 text-transparent group-hover:border-primary/60 group-hover:text-primary/60",
               )}
             >
               <Check className="h-4 w-4" />
@@ -165,14 +166,50 @@ function SeasonEpisodes({
                 {isNext && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-soft">Up next</span>}
                 {future && <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Upcoming</span>}
               </div>
-              {ep.overview && <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{ep.overview}</p>}
+              {ep.overview && <EpisodeSummary text={ep.overview} code={episodeCode(season, ep.episodeNumber)} />}
               <p className="mt-1.5 text-[11px] text-muted-foreground/70">
-                {[ep.airDate && formatDate(ep.airDate), ep.runtime && `${ep.runtime} min`, at && `Watched ${formatDate(at)}`].filter(Boolean).join(" · ")}
+                {[ep.airDate && formatDate(ep.airDate), ep.runtime && `${ep.runtime} min`].filter(Boolean).join(" · ")}
               </p>
             </div>
           </li>
         );
       })}
     </ol>
+  );
+}
+
+/** Two lines of summary, with "Read more" only when the text does not fit. */
+function EpisodeSummary({ text, code }: { text: string; code: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    // Only the clamped text can tell whether it overflows.
+    if (!el || expanded) return;
+    const observer = new ResizeObserver(() => setOverflows(el.scrollHeight > el.clientHeight + 1));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [expanded, text]);
+
+  return (
+    <>
+      <p ref={ref} className={cn("mt-1.5 text-sm leading-relaxed text-muted-foreground", !expanded && "line-clamp-2")}>
+        {text}
+      </p>
+      {(overflows || expanded) && (
+        // Above the row-wide watched button, with padding for an easy tap.
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+          aria-label={`${expanded ? "Read less" : "Read more"} about ${code}`}
+          className="relative z-10 -mx-3 -my-1 block px-3 py-2 text-xs font-semibold text-foreground/80 hover:text-foreground"
+        >
+          {expanded ? "Read less" : "Read more"}
+        </button>
+      )}
+    </>
   );
 }
